@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/domain/response_object.dart';
 
 class ForgotPasswordDialog extends ConsumerStatefulWidget {
-  final Future<ResponseObject<String>> Function(String email) onSubmit;
+  final Future<ResponseObject<String?>> Function(String email) onSubmit;
 
   const ForgotPasswordDialog({super.key, required this.onSubmit});
 

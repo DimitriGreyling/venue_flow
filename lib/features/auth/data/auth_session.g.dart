@@ -33,7 +33,7 @@ final class AuthSessionProvider
   AuthSession create() => AuthSession();
 }
 
-String _$authSessionHash() => r'267052fddad7d085c66a02b128ec6772056f5d99';
+String _$authSessionHash() => r'6c6fe02bd8e30bb4a1b831e1a4c2f7cab770b5ec';
 
 abstract class _$AuthSession extends $AsyncNotifier<bool> {
   FutureOr<bool> build();

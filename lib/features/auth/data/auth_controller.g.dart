@@ -33,7 +33,7 @@ final class AuthControllerProvider
   AuthController create() => AuthController();
 }
 
-String _$authControllerHash() => r'054cef05fc9a4671a2cba8d33044053143f85ad9';
+String _$authControllerHash() => r'5053eac5df6bad0ba334e80659618b57be820bef';
 
 abstract class _$AuthController extends $AsyncNotifier<void> {
   FutureOr<void> build();

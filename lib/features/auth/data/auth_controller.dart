@@ -17,11 +17,16 @@ class AuthController extends _$AuthController {
       final response = await ref
           .read(authRepositoryProvider)
           .login(LoginRequest(email: email, password: password));
+
+      if (response == null) {
+        throw Exception('Authentication failed. Please try again');
+      }
+
       await ref.read(tokenStorageProvider).saveToken(response.accessToken);
     });
   }
 
-  Future<ResponseObject<String>> sendResetPasswordEmail({
+  Future<ResponseObject<String?>> sendResetPasswordEmail({
     required String email,
   }) async {
     final response = await ref
