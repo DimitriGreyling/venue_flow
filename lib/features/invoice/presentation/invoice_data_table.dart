@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_mdi_icons/flutter_mdi_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:venue_flow_app/core/utils/utils_helper.dart';
 import 'package:venue_flow_app/features/invoice/data/invoice_controller.dart';
 import 'package:venue_flow_app/features/invoice/domain/invoice_detail_response.dart';
 import 'package:venue_flow_app/features/invoice/domain/list_invoice_response.dart';
@@ -37,7 +39,7 @@ class _InvoiceDataTableState extends ConsumerState<InvoiceDataTable> {
       ) async {
         final controller = ref.read(invoiceControllerProvider.notifier);
 
-        return controller.getInvoiceDetail(invoiceId:invoiceId);
+        return controller.getInvoiceDetail(invoiceId: invoiceId);
       });
 
   @override
@@ -53,10 +55,13 @@ class _InvoiceDataTableState extends ConsumerState<InvoiceDataTable> {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1), // Extremely soft shadow
-              blurRadius: 10,                        // Makes the shadow smooth
-              spreadRadius: 0,                       // Prevents it from looking harsh
-              offset: const Offset(0, 4),            // Pushes the shadow down slightly
+              color: Colors.black.withValues(alpha: 0.1),
+              // Extremely soft shadow
+              blurRadius: 10,
+              // Makes the shadow smooth
+              spreadRadius: 0,
+              // Prevents it from looking harsh
+              offset: const Offset(0, 4), // Pushes the shadow down slightly
             ),
           ],
         ),
@@ -84,8 +89,15 @@ class _InvoiceDataTableState extends ConsumerState<InvoiceDataTable> {
                                 cellCount: widget.columns.length,
                                 buildCells: (invoice) => [
                                   DataCell(Text(invoice.invoiceNumber)),
-                                  DataCell(Text(invoice.email ?? '')),
-                                  DataCell(Text(invoice.email ?? '')),
+                                  DataCell(Text(invoice.customerEmail ?? '')),
+                                  DataCell(Text(invoice.sentBy ?? '')),
+                                  DataCell(
+                                    Text(
+                                      DateFormat(
+                                        UtilsHelper.dateFormat,
+                                      ).format(invoice.invoiceDate),
+                                    ),
+                                  ),
                                   DataCell(
                                     Row(
                                       mainAxisSize: MainAxisSize.min,

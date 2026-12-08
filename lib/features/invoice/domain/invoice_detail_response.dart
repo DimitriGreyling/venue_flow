@@ -21,6 +21,8 @@ abstract class InvoiceDetailResponse with _$InvoiceDetailResponse {
     required String updatedByUserId,
     String? invoiceStatus,
     String? email,
+    String? customerEmail,
+    String? sentBy,
   }) = _InvoiceDetailResponse;
 
   factory InvoiceDetailResponse.fromJson(Map<String, dynamic> json) =>

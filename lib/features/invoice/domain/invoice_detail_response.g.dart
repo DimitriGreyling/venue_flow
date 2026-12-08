@@ -25,6 +25,8 @@ _InvoiceDetailResponse _$InvoiceDetailResponseFromJson(
   updatedByUserId: json['updatedByUserId'] as String,
   invoiceStatus: json['invoiceStatus'] as String?,
   email: json['email'] as String?,
+  customerEmail: json['customerEmail'] as String?,
+  sentBy: json['sentBy'] as String?,
 );
 
 Map<String, dynamic> _$InvoiceDetailResponseToJson(
@@ -44,4 +46,6 @@ Map<String, dynamic> _$InvoiceDetailResponseToJson(
   'updatedByUserId': instance.updatedByUserId,
   'invoiceStatus': instance.invoiceStatus,
   'email': instance.email,
+  'customerEmail': instance.customerEmail,
+  'sentBy': instance.sentBy,
 };

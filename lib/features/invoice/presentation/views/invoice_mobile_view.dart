@@ -35,6 +35,7 @@ class _InvoiceMobileViewState extends ConsumerState<InvoiceMobileView> {
     DataColumn(label: Text('Name')),
     DataColumn(label: Text('Email')),
     DataColumn(label: Text('Status')),
+    DataColumn(label: Text('Date Sent')),
     DataColumn(label: Text('')),
   ];
 

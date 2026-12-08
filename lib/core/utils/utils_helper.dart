@@ -10,6 +10,13 @@ class UtilsHelper {
   // Factory constructor
   factory UtilsHelper() => instance;
 
+
+  ///
+  /// DateFormat(
+  ///                                         'dd MM yyyy, HH:mm a',
+  ///                                       ).format(invoice.invoiceDate),
+  static String get dateFormat => 'dd MMM yyyy, HH:mm';
+
   static OperationResultCode? codeFromJson(String? json) {
     if (json == null) return null;
 
