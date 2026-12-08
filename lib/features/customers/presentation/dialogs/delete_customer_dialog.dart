@@ -224,7 +224,7 @@ class _DeleteCustomerDialogState extends ConsumerState<DeleteCustomerDialog> {
                         ),
                         onPressed: _isSaving
                             ? null
-                            : () => Navigator.of(context).pop(false),
+                            : () => _remove(cs: cs, sem: sem),
                         child: _isSaving
                             ? const SizedBox(
                                 width: 16,
@@ -234,7 +234,7 @@ class _DeleteCustomerDialogState extends ConsumerState<DeleteCustomerDialog> {
                                 ),
                               )
                             : Text(
-                                'Add',
+                                'Remove',
                                 style: TextStyle(color: cs.onPrimary),
                               ),
                       ),

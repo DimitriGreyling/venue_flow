@@ -5,6 +5,7 @@ import 'package:venue_flow_app/features/customers/domain/member_response.dart';
 import 'package:venue_flow_app/features/customers/domain/register_customer.dart';
 import 'package:venue_flow_app/features/customers/domain/update_customer.dart';
 import '../data/customer_repository.dart';
+import '../domain/add_customer_response.dart';
 import '../domain/customer.dart';
 import '../domain/link_customer_to_org.dart';
 
@@ -51,13 +52,13 @@ class CustomerController extends _$CustomerController {
   }
 
   ///Post call for adding a customer that already exist in the system
-  Future<void> registerCustomer(RegisterCustomer customer) async {
+  Future<AddCustomerResponse> registerCustomer(RegisterCustomer customer) async {
     final repository = ref.watch(customerRepositoryProvider);
     return await repository.registerCustomer(customer);
   }
 
   ///Post call for registering a new customer that does not exist in the system
-  Future<void> linkCustomer(LinkCustomerToOrg linkCustomerToOrg) async {
+  Future<Customer> linkCustomer(LinkCustomerToOrg linkCustomerToOrg) async {
     final repository = ref.watch(customerRepositoryProvider);
     return await repository.linkCustomer(linkCustomerToOrg);
   }
@@ -98,9 +99,9 @@ class CustomerController extends _$CustomerController {
 // }
 
 final customerDetailsProvider = FutureProvider.family<Customer, String>((
-    ref,
-    customerId,
-    ) async {
+  ref,
+  customerId,
+) async {
   final controller = ref.read(customerControllerProvider.notifier);
 
   return controller.getMemberDetailsById(customerId);
