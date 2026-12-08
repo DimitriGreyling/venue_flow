@@ -4,10 +4,11 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:venue_flow_app/features/customers/domain/member_response.dart';
 import 'package:venue_flow_app/features/customers/domain/link_customer_to_org.dart';
 import 'package:venue_flow_app/features/customers/domain/register_customer.dart';
-import 'package:venue_flow_app/features/customers/domain/update_customer.dart';
+import '../../../core/domain/api_response.dart';
 import '../../../core/domain/paged_response.dart';
 import '../../../core/network/dio_client.dart';
 import '../domain/customer.dart';
+import '../domain/update_customer.dart';
 
 part 'customer_repository.g.dart';
 
@@ -34,15 +35,33 @@ class CustomerRepository {
     int page = 1,
     int pageSize = 20,
   }) async {
-    final response = await _dio.get(
+    final res = await _dio.get(
       '/organizations/members',
       queryParameters: {'page': page, 'pageSize': pageSize},
     );
 
-    return PagedResponse<MemberResponse>.fromJson(
-      response.data as Map<String, dynamic>,
-      (json) => MemberResponse.fromJson(json as Map<String, dynamic>),
-    );
+    final convertedResponse =
+        ApiResponse<PagedResponse<MemberResponse>>.fromJson(
+          res.data as Map<String, dynamic>,
+          (json) => PagedResponse<MemberResponse>.fromJson(
+            json as Map<String, dynamic>,
+            (json) => MemberResponse.fromJson(json as Map<String, dynamic>),
+          ),
+        );
+
+    if (!convertedResponse.success || convertedResponse.data == null) {
+      throw Exception(convertedResponse.message ?? 'Could not load customers.');
+    }
+
+    return convertedResponse.data != null
+        ? convertedResponse.data!
+        : PagedResponse<MemberResponse>(
+            items: [],
+            page: 0,
+            pageSize: 10,
+            totalCount: 0,
+            totalPages: 0,
+          );
   }
 
   ///Get customer details by ID

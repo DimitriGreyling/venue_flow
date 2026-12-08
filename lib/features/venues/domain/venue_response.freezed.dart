@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$VenueResponse {
 
- String get id; String get name; String? get description; String? get venueType; String get addressLine1; String? get addressLine2; String get suburb; String get city; String get province; String? get postalCode; String get country; int? get minimumCapacity; int? get maximumCapacity; String? get contactName; String? get contactEmail; String? get contactPhone; bool get isPublished; bool get isActive;
+ String get id; String get name; String? get description; String? get venueType; String? get addressLine1; String? get addressLine2; String? get suburb; String? get city; String? get province; String? get postalCode; String? get country; int? get minimumCapacity; int? get maximumCapacity; String? get contactName; String? get contactEmail; String? get contactPhone; bool get isPublished; bool get isActive;
 /// Create a copy of VenueResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -54,7 +54,7 @@ abstract mixin class $VenueResponseCopyWith<$Res>  {
   factory $VenueResponseCopyWith(VenueResponse value, $Res Function(VenueResponse) _then) = _$VenueResponseCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String? description, String? venueType, String addressLine1, String? addressLine2, String suburb, String city, String province, String? postalCode, String country, int? minimumCapacity, int? maximumCapacity, String? contactName, String? contactEmail, String? contactPhone, bool isPublished, bool isActive
+ String id, String name, String? description, String? venueType, String? addressLine1, String? addressLine2, String? suburb, String? city, String? province, String? postalCode, String? country, int? minimumCapacity, int? maximumCapacity, String? contactName, String? contactEmail, String? contactPhone, bool isPublished, bool isActive
 });
 
 
@@ -71,20 +71,20 @@ class _$VenueResponseCopyWithImpl<$Res>
 
 /// Create a copy of VenueResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? venueType = freezed,Object? addressLine1 = null,Object? addressLine2 = freezed,Object? suburb = null,Object? city = null,Object? province = null,Object? postalCode = freezed,Object? country = null,Object? minimumCapacity = freezed,Object? maximumCapacity = freezed,Object? contactName = freezed,Object? contactEmail = freezed,Object? contactPhone = freezed,Object? isPublished = null,Object? isActive = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? venueType = freezed,Object? addressLine1 = freezed,Object? addressLine2 = freezed,Object? suburb = freezed,Object? city = freezed,Object? province = freezed,Object? postalCode = freezed,Object? country = freezed,Object? minimumCapacity = freezed,Object? maximumCapacity = freezed,Object? contactName = freezed,Object? contactEmail = freezed,Object? contactPhone = freezed,Object? isPublished = null,Object? isActive = null,}) {
   return _then(VenueResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,venueType: freezed == venueType ? _self.venueType : venueType // ignore: cast_nullable_to_non_nullable
-as String?,addressLine1: null == addressLine1 ? _self.addressLine1 : addressLine1 // ignore: cast_nullable_to_non_nullable
-as String,addressLine2: freezed == addressLine2 ? _self.addressLine2 : addressLine2 // ignore: cast_nullable_to_non_nullable
-as String?,suburb: null == suburb ? _self.suburb : suburb // ignore: cast_nullable_to_non_nullable
-as String,city: null == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
-as String,province: null == province ? _self.province : province // ignore: cast_nullable_to_non_nullable
-as String,postalCode: freezed == postalCode ? _self.postalCode : postalCode // ignore: cast_nullable_to_non_nullable
-as String?,country: null == country ? _self.country : country // ignore: cast_nullable_to_non_nullable
-as String,minimumCapacity: freezed == minimumCapacity ? _self.minimumCapacity : minimumCapacity // ignore: cast_nullable_to_non_nullable
+as String?,addressLine1: freezed == addressLine1 ? _self.addressLine1 : addressLine1 // ignore: cast_nullable_to_non_nullable
+as String?,addressLine2: freezed == addressLine2 ? _self.addressLine2 : addressLine2 // ignore: cast_nullable_to_non_nullable
+as String?,suburb: freezed == suburb ? _self.suburb : suburb // ignore: cast_nullable_to_non_nullable
+as String?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
+as String?,province: freezed == province ? _self.province : province // ignore: cast_nullable_to_non_nullable
+as String?,postalCode: freezed == postalCode ? _self.postalCode : postalCode // ignore: cast_nullable_to_non_nullable
+as String?,country: freezed == country ? _self.country : country // ignore: cast_nullable_to_non_nullable
+as String?,minimumCapacity: freezed == minimumCapacity ? _self.minimumCapacity : minimumCapacity // ignore: cast_nullable_to_non_nullable
 as int?,maximumCapacity: freezed == maximumCapacity ? _self.maximumCapacity : maximumCapacity // ignore: cast_nullable_to_non_nullable
 as int?,contactName: freezed == contactName ? _self.contactName : contactName // ignore: cast_nullable_to_non_nullable
 as String?,contactEmail: freezed == contactEmail ? _self.contactEmail : contactEmail // ignore: cast_nullable_to_non_nullable
@@ -176,7 +176,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String? description,  String? venueType,  String addressLine1,  String? addressLine2,  String suburb,  String city,  String province,  String? postalCode,  String country,  int? minimumCapacity,  int? maximumCapacity,  String? contactName,  String? contactEmail,  String? contactPhone,  bool isPublished,  bool isActive)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String? description,  String? venueType,  String? addressLine1,  String? addressLine2,  String? suburb,  String? city,  String? province,  String? postalCode,  String? country,  int? minimumCapacity,  int? maximumCapacity,  String? contactName,  String? contactEmail,  String? contactPhone,  bool isPublished,  bool isActive)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _VenueResponse() when $default != null:
 return $default(_that.id,_that.name,_that.description,_that.venueType,_that.addressLine1,_that.addressLine2,_that.suburb,_that.city,_that.province,_that.postalCode,_that.country,_that.minimumCapacity,_that.maximumCapacity,_that.contactName,_that.contactEmail,_that.contactPhone,_that.isPublished,_that.isActive);case _:
@@ -197,7 +197,7 @@ return $default(_that.id,_that.name,_that.description,_that.venueType,_that.addr
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String? description,  String? venueType,  String addressLine1,  String? addressLine2,  String suburb,  String city,  String province,  String? postalCode,  String country,  int? minimumCapacity,  int? maximumCapacity,  String? contactName,  String? contactEmail,  String? contactPhone,  bool isPublished,  bool isActive)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String? description,  String? venueType,  String? addressLine1,  String? addressLine2,  String? suburb,  String? city,  String? province,  String? postalCode,  String? country,  int? minimumCapacity,  int? maximumCapacity,  String? contactName,  String? contactEmail,  String? contactPhone,  bool isPublished,  bool isActive)  $default,) {final _that = this;
 switch (_that) {
 case _VenueResponse():
 return $default(_that.id,_that.name,_that.description,_that.venueType,_that.addressLine1,_that.addressLine2,_that.suburb,_that.city,_that.province,_that.postalCode,_that.country,_that.minimumCapacity,_that.maximumCapacity,_that.contactName,_that.contactEmail,_that.contactPhone,_that.isPublished,_that.isActive);case _:
@@ -217,7 +217,7 @@ return $default(_that.id,_that.name,_that.description,_that.venueType,_that.addr
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String? description,  String? venueType,  String addressLine1,  String? addressLine2,  String suburb,  String city,  String province,  String? postalCode,  String country,  int? minimumCapacity,  int? maximumCapacity,  String? contactName,  String? contactEmail,  String? contactPhone,  bool isPublished,  bool isActive)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String? description,  String? venueType,  String? addressLine1,  String? addressLine2,  String? suburb,  String? city,  String? province,  String? postalCode,  String? country,  int? minimumCapacity,  int? maximumCapacity,  String? contactName,  String? contactEmail,  String? contactPhone,  bool isPublished,  bool isActive)?  $default,) {final _that = this;
 switch (_that) {
 case _VenueResponse() when $default != null:
 return $default(_that.id,_that.name,_that.description,_that.venueType,_that.addressLine1,_that.addressLine2,_that.suburb,_that.city,_that.province,_that.postalCode,_that.country,_that.minimumCapacity,_that.maximumCapacity,_that.contactName,_that.contactEmail,_that.contactPhone,_that.isPublished,_that.isActive);case _:
@@ -232,20 +232,20 @@ return $default(_that.id,_that.name,_that.description,_that.venueType,_that.addr
 @JsonSerializable()
 
 class _VenueResponse implements VenueResponse {
-  const _VenueResponse({required this.id, required this.name, this.description, this.venueType, required this.addressLine1, this.addressLine2, required this.suburb, required this.city, required this.province, this.postalCode, required this.country, this.minimumCapacity, this.maximumCapacity, this.contactName, this.contactEmail, this.contactPhone, required this.isPublished, required this.isActive});
+  const _VenueResponse({required this.id, required this.name, this.description, this.venueType, this.addressLine1, this.addressLine2, this.suburb, this.city, this.province, this.postalCode, this.country, this.minimumCapacity, this.maximumCapacity, this.contactName, this.contactEmail, this.contactPhone, required this.isPublished, required this.isActive});
   factory _VenueResponse.fromJson(Map<String, dynamic> json) => _$VenueResponseFromJson(json);
 
 @override final  String id;
 @override final  String name;
 @override final  String? description;
 @override final  String? venueType;
-@override final  String addressLine1;
+@override final  String? addressLine1;
 @override final  String? addressLine2;
-@override final  String suburb;
-@override final  String city;
-@override final  String province;
+@override final  String? suburb;
+@override final  String? city;
+@override final  String? province;
 @override final  String? postalCode;
-@override final  String country;
+@override final  String? country;
 @override final  int? minimumCapacity;
 @override final  int? maximumCapacity;
 @override final  String? contactName;
@@ -289,7 +289,7 @@ abstract mixin class _$VenueResponseCopyWith<$Res> implements $VenueResponseCopy
   factory _$VenueResponseCopyWith(_VenueResponse value, $Res Function(_VenueResponse) _then) = __$VenueResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String? description, String? venueType, String addressLine1, String? addressLine2, String suburb, String city, String province, String? postalCode, String country, int? minimumCapacity, int? maximumCapacity, String? contactName, String? contactEmail, String? contactPhone, bool isPublished, bool isActive
+ String id, String name, String? description, String? venueType, String? addressLine1, String? addressLine2, String? suburb, String? city, String? province, String? postalCode, String? country, int? minimumCapacity, int? maximumCapacity, String? contactName, String? contactEmail, String? contactPhone, bool isPublished, bool isActive
 });
 
 
@@ -306,20 +306,20 @@ class __$VenueResponseCopyWithImpl<$Res>
 
 /// Create a copy of VenueResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? venueType = freezed,Object? addressLine1 = null,Object? addressLine2 = freezed,Object? suburb = null,Object? city = null,Object? province = null,Object? postalCode = freezed,Object? country = null,Object? minimumCapacity = freezed,Object? maximumCapacity = freezed,Object? contactName = freezed,Object? contactEmail = freezed,Object? contactPhone = freezed,Object? isPublished = null,Object? isActive = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? venueType = freezed,Object? addressLine1 = freezed,Object? addressLine2 = freezed,Object? suburb = freezed,Object? city = freezed,Object? province = freezed,Object? postalCode = freezed,Object? country = freezed,Object? minimumCapacity = freezed,Object? maximumCapacity = freezed,Object? contactName = freezed,Object? contactEmail = freezed,Object? contactPhone = freezed,Object? isPublished = null,Object? isActive = null,}) {
   return _then(_VenueResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,venueType: freezed == venueType ? _self.venueType : venueType // ignore: cast_nullable_to_non_nullable
-as String?,addressLine1: null == addressLine1 ? _self.addressLine1 : addressLine1 // ignore: cast_nullable_to_non_nullable
-as String,addressLine2: freezed == addressLine2 ? _self.addressLine2 : addressLine2 // ignore: cast_nullable_to_non_nullable
-as String?,suburb: null == suburb ? _self.suburb : suburb // ignore: cast_nullable_to_non_nullable
-as String,city: null == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
-as String,province: null == province ? _self.province : province // ignore: cast_nullable_to_non_nullable
-as String,postalCode: freezed == postalCode ? _self.postalCode : postalCode // ignore: cast_nullable_to_non_nullable
-as String?,country: null == country ? _self.country : country // ignore: cast_nullable_to_non_nullable
-as String,minimumCapacity: freezed == minimumCapacity ? _self.minimumCapacity : minimumCapacity // ignore: cast_nullable_to_non_nullable
+as String?,addressLine1: freezed == addressLine1 ? _self.addressLine1 : addressLine1 // ignore: cast_nullable_to_non_nullable
+as String?,addressLine2: freezed == addressLine2 ? _self.addressLine2 : addressLine2 // ignore: cast_nullable_to_non_nullable
+as String?,suburb: freezed == suburb ? _self.suburb : suburb // ignore: cast_nullable_to_non_nullable
+as String?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
+as String?,province: freezed == province ? _self.province : province // ignore: cast_nullable_to_non_nullable
+as String?,postalCode: freezed == postalCode ? _self.postalCode : postalCode // ignore: cast_nullable_to_non_nullable
+as String?,country: freezed == country ? _self.country : country // ignore: cast_nullable_to_non_nullable
+as String?,minimumCapacity: freezed == minimumCapacity ? _self.minimumCapacity : minimumCapacity // ignore: cast_nullable_to_non_nullable
 as int?,maximumCapacity: freezed == maximumCapacity ? _self.maximumCapacity : maximumCapacity // ignore: cast_nullable_to_non_nullable
 as int?,contactName: freezed == contactName ? _self.contactName : contactName // ignore: cast_nullable_to_non_nullable
 as String?,contactEmail: freezed == contactEmail ? _self.contactEmail : contactEmail // ignore: cast_nullable_to_non_nullable

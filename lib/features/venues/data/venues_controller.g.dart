@@ -33,7 +33,7 @@ final class VenuesControllerProvider
   VenuesController create() => VenuesController();
 }
 
-String _$venuesControllerHash() => r'fa94f14f4be4442880794cd43a19b906abe75eb6';
+String _$venuesControllerHash() => r'0e98ab19b2cd78a4038c2d306e579969db076787';
 
 abstract class _$VenuesController extends $AsyncNotifier<List<Venue>> {
   FutureOr<List<Venue>> build();

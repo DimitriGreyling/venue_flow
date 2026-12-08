@@ -14,7 +14,7 @@ part 'venues_controller.g.dart';
 class VenuesController extends _$VenuesController {
   @override
   Future<List<Venue>> build() async {
-    return ref.watch(venueRepositoryProvider).getVenues();
+    return [];
   }
 
   Future<void> refresh() async {
@@ -39,7 +39,10 @@ class VenuesController extends _$VenuesController {
     int pageSize = 10,
   }) async {
     final repository = ref.watch(venueRepositoryProvider);
-    return repository.getVenuesForOrganization(page: page, pageSize: pageSize);
+    return await repository.getVenuesForOrganization(
+      page: page,
+      pageSize: pageSize,
+    );
   }
 
   ///
@@ -61,9 +64,9 @@ class VenuesController extends _$VenuesController {
   ///
   /// Remove a Venue
   ///
-  Future<void> removeVenue({required String venueId}) async {
+  Future<VenueResponse?> removeVenue({required String venueId}) async {
     final repository = ref.watch(venueRepositoryProvider);
-    await repository.removeVenue(venueId: venueId);
+    return await repository.removeVenue(venueId: venueId);
   }
 }
 

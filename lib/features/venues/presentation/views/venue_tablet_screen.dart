@@ -92,12 +92,13 @@ class _VenueTabletScreenState extends ConsumerState<VenueTabletScreen> {
                           elevation: 2,
                           borderRadius: BorderRadius.circular(50),
                           child: CircleAvatar(
+                            backgroundColor: cs.primary,
                             child: IconButton(
                               onPressed: () async {
                                 await AddVenueDialog.show(context);
                                 _refresh();
                               },
-                              icon: Icon(Mdi.accountPlusOutline),
+                              icon: Icon(Mdi.accountPlusOutline,color: cs.onPrimary,),
                             ),
                           ),
                         ),
@@ -112,7 +113,7 @@ class _VenueTabletScreenState extends ConsumerState<VenueTabletScreen> {
                                 _refresh();
                               },
                               tooltip: 'Refresh',
-                              icon: Icon(Mdi.refresh),
+                              icon: Icon(Mdi.refresh,color: cs.onTertiary,),
                             ),
                           ),
                         ),
