@@ -1,9 +1,10 @@
-
 import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../features/auth/data/auth_session.dart';
 import '../config/env.dart';
+import '../domain/api_response.dart';
+import '../domain/auth_response.dart';
 import '../error/app_exception.dart';
 import '../error/error_service.dart';
 import '../storage/token_storage.dart';
@@ -33,12 +34,10 @@ Dio dio(Ref ref) {
   Future<String?>? refreshFuture;
 
   Future<String?> refreshAccessToken() {
-    return refreshFuture ??= _performRefresh(
-      refreshDio: refreshDio,
-      ref: ref,
-    ).whenComplete(() {
-      refreshFuture = null;
-    });
+    return refreshFuture ??= _performRefresh(refreshDio: refreshDio, ref: ref)
+        .whenComplete(() {
+          refreshFuture = null;
+        });
   }
 
   Future<void> expireSession(AppException exception) async {
@@ -67,15 +66,11 @@ Dio dio(Ref ref) {
         final isRefresh = path.contains(_refreshPath);
         final alreadyRetried = request.extra[_retryKey] == true;
 
-        final isUnauthorized =
-            error.response?.statusCode == 401;
+        final isUnauthorized = error.response?.statusCode == 401;
 
         // Do not refresh login/refresh requests or retry the same
         // original request more than once.
-        if (!isUnauthorized ||
-            isLogin ||
-            isRefresh ||
-            alreadyRetried) {
+        if (!isUnauthorized || isLogin || isRefresh || alreadyRetried) {
           final exception = AppException.from(error);
 
           // Keep the original behavior for unauthorized protected requests
@@ -104,10 +99,7 @@ Dio dio(Ref ref) {
               ...request.headers,
               'Authorization': 'Bearer $newAccessToken',
             },
-            extra: {
-              ...request.extra,
-              _retryKey: true,
-            },
+            extra: {...request.extra, _retryKey: true},
           );
 
           final response = await dio.fetch<dynamic>(retryOptions);
@@ -117,9 +109,7 @@ Dio dio(Ref ref) {
           final statusCode = refreshError.response?.statusCode;
 
           // Only rejected/invalid refresh credentials end the session.
-          if (statusCode == 400 ||
-              statusCode == 401 ||
-              statusCode == 403) {
+          if (statusCode == 400 || statusCode == 401 || statusCode == 403) {
             final exception = AppException.from(refreshError);
             await expireSession(exception);
           }
@@ -163,12 +153,33 @@ Future<String?> _performRefresh({
 
   final response = await refreshDio.post<Map<String, dynamic>>(
     _refreshPath,
-    data: {
-      'refreshToken': refreshToken,
-    },
+    data: {'refreshToken': refreshToken},
   );
 
-  final accessToken = response.data?['accessToken'];
+  final responseJson = response.data as Map<String, dynamic>;
+
+  // Deserialize the generic API response.
+  final convertedResponse = ApiResponse<AuthResponse>.fromJson(responseJson, (
+    json,
+  ) {
+    if (json is! Map<String, dynamic>) {
+      throw const FormatException('Invalid auth details response.');
+    }
+
+    return AuthResponse.fromJson(json);
+  });
+
+  //Return to login screen for reauthentication
+  if(!convertedResponse.success || convertedResponse.data?.accessToken == null){
+    throw DioException(
+      requestOptions: response.requestOptions,
+      response: response,
+      message: 'The refresh response did not contain an accessToken.',
+      type: DioExceptionType.badResponse,
+    );
+  }
+
+  final accessToken = convertedResponse.data?.accessToken;// response.data?['accessToken'];
 
   if (accessToken is! String || accessToken.isEmpty) {
     throw DioException(

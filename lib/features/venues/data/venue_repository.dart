@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:venue_flow_app/core/domain/api_response.dart';
 import 'package:venue_flow_app/core/domain/paged_response.dart';
 import 'package:venue_flow_app/features/venues/domain/create_venue_request.dart';
 import 'package:venue_flow_app/features/venues/domain/update_venue_request.dart';
@@ -18,10 +20,49 @@ class VenueRepository {
 
   Future<List<Venue>> getVenues() async {
     final response = await _dio.get('/venues');
-    final list = (response.data as List<dynamic>);
-    return list
-        .map((item) => Venue.fromJson(item as Map<String, dynamic>))
-        .toList();
+
+    // Validate the API response.
+    if (response.data is! Map<String, dynamic>) {
+      throw const FormatException(
+        'Invalid API response: expected a JSON object.',
+      );
+    }
+
+    // Deserialize the generic API response.
+    final convertedResponse = ApiResponse<List<Venue>>.fromJson(
+      response.data as Map<String, dynamic>,
+      (json) {
+        if (json is! List<dynamic>) {
+          throw const FormatException(
+            'Invalid venues response: expected a list.',
+          );
+        }
+
+        return json.map((item) {
+          if (item is! Map<String, dynamic>) {
+            throw const FormatException('Invalid venue item response.');
+          }
+
+          return Venue.fromJson(item);
+        }).toList();
+      },
+    );
+
+    // Validate the API operation result.
+    if (!convertedResponse.success) {
+      throw Exception(convertedResponse.message ?? 'Could not load venues.');
+    }
+
+    // Ensure the response contains data.
+    final data = convertedResponse.data;
+
+    if (data == null) {
+      throw const FormatException(
+        'The API returned a successful response without venue data.',
+      );
+    }
+
+    return data;
   }
 
   Future<List<VenueSearchResponse>> searchVenues({
@@ -31,8 +72,6 @@ class VenueRepository {
       '/venues/search',
       queryParameters: {'searchTerm': searchTerm},
     );
-
-    print('RESPONSE: ${response}');
 
     final list = (response.data as List<dynamic>);
     return list
@@ -46,29 +85,119 @@ class VenueRepository {
   /// Get Venues for an organization
   ///
   Future<PagedResponse<VenueIdResponse>> getVenuesForOrganization({
-    int page = 1,
-    int pageSize = 10,
+    int? page = 1,
+    int? pageSize = 10,
   }) async {
-    final response = await _dio.get(
-      '/venues/venues',
-      queryParameters: {'page': page, 'pageSize': pageSize},
-    );
+    try {
+      final res = await _dio.get(
+        '/venues/venues',
+        queryParameters: {'page': page, 'pageSize': pageSize},
+      );
 
-    final data = response.data as Map<String, dynamic>;
-    return PagedResponse<VenueIdResponse>.fromJson(
-      data,
-      (item) => VenueIdResponse.fromJson(item as Map<String, dynamic>),
-    );
+      if (res.data is! Map<String, dynamic>) {
+        throw const FormatException(
+          'Invalid API response: expected a JSON object.',
+        );
+      }
+
+      final responseJson = res.data as Map<String, dynamic>;
+
+      final convertedResponse =
+          ApiResponse<PagedResponse<VenueIdResponse>>.fromJson(responseJson, (
+            json,
+          ) {
+            if (json is! Map<String, dynamic>) {
+              throw FormatException(
+                'Expected paginated object, received ${json.runtimeType}.',
+              );
+            }
+
+            final pagedResponse = PagedResponse<VenueIdResponse>.fromJson(
+              json,
+              (item) {
+                if (item is! Map<String, dynamic>) {
+                  throw FormatException(
+                    'Expected venue object, received ${item.runtimeType}.',
+                  );
+                }
+
+                return VenueIdResponse.fromJson(item);
+              },
+            );
+
+            return pagedResponse;
+          });
+
+      if (!convertedResponse.success) {
+        throw Exception(convertedResponse.message ?? 'Could not load venues.');
+      }
+
+      final data = convertedResponse.data;
+
+      if (data == null) {
+        throw const FormatException(
+          'Successful response contains no venue data.',
+        );
+      }
+
+      debugPrint('========== VENUES SUCCESS ==========');
+
+      return data;
+    } catch (error, stackTrace) {
+      Error.throwWithStackTrace(error, stackTrace);
+    }
   }
 
   ///
   /// Get Venues details by id
   ///
   Future<VenueResponse> getVenueDetailsById({required String venueId}) async {
-    final response = await _dio.get('/venues/$venueId');
+    try {
+      final res = await _dio.get('/venues/$venueId');
 
-    final data = response.data;
-    return VenueResponse.fromJson(data as Map<String, dynamic>);
+      // Validate the API response.
+      if (res.data is! Map<String, dynamic>) {
+        throw const FormatException(
+          'Invalid API response: expected a JSON object.',
+        );
+      }
+
+      final responseJson = res.data as Map<String, dynamic>;
+
+      // Deserialize the generic API response.
+      final convertedResponse = ApiResponse<VenueResponse>.fromJson(
+        responseJson,
+        (json) {
+          if (json is! Map<String, dynamic>) {
+            throw const FormatException('Invalid venue details response.');
+          }
+
+          return VenueResponse.fromJson(json);
+        },
+      );
+
+      // Validate the API operation result.
+      if (!convertedResponse.success) {
+        throw Exception(
+          convertedResponse.message ?? 'Could not load venue details.',
+        );
+      }
+
+      // Ensure the response contains data.
+      final data = convertedResponse.data;
+
+      if (data == null) {
+        throw const FormatException(
+          'The API returned a successful response without venue details.',
+        );
+      }
+
+      return data;
+    } catch (ex, stacktrace) {
+      print('EXCEPTION::: ${ex}');
+      print('STACKTRACE::: ${stacktrace}');
+      throw new Exception('Could not load anything');
+    }
   }
 
   ///
@@ -82,8 +211,36 @@ class VenueRepository {
       data: request.toJson(),
     );
 
-    final data = response.data;
-    return VenueResponse.fromJson(data as Map<String, dynamic>);
+    final responseJson = response.data as Map<String, dynamic>;
+
+    // Deserialize the generic API response.
+    final convertedResponse = ApiResponse<VenueResponse>.fromJson(
+      responseJson,
+      (json) {
+        if (json is! Map<String, dynamic>) {
+          throw const FormatException('Invalid venue details response.');
+        }
+
+        return VenueResponse.fromJson(json);
+      },
+    );
+
+    // Validate the API operation result.
+    if (!convertedResponse.success) {
+      throw Exception(
+        convertedResponse.message ?? 'Could not update venue details.',
+      );
+    }
+
+    final data = convertedResponse.data;
+
+    if (data == null) {
+      throw const FormatException(
+        'The API returned a successful response without venue details.',
+      );
+    }
+
+    return data;
   }
 
   ///
@@ -92,17 +249,73 @@ class VenueRepository {
   Future<VenueResponse> addVenue({required CreateVenueRequest request}) async {
     final response = await _dio.post('/venues', data: request.toJson());
 
-    final data = response.data;
-    return VenueResponse.fromJson(data as Map<String, dynamic>);
+    final responseJson = response.data as Map<String, dynamic>;
+
+    // Deserialize the generic API response.
+    final convertedResponse = ApiResponse<VenueResponse>.fromJson(
+      responseJson,
+      (json) {
+        if (json is! Map<String, dynamic>) {
+          throw const FormatException('Invalid venue details response.');
+        }
+
+        return VenueResponse.fromJson(json);
+      },
+    );
+
+    // Validate the API operation result.
+    if (!convertedResponse.success) {
+      throw Exception(
+        convertedResponse.message ?? 'Could not update venue details.',
+      );
+    }
+
+    final data = convertedResponse.data;
+
+    if (data == null) {
+      throw const FormatException(
+        'The API returned a successful response without venue details.',
+      );
+    }
+
+    return data;
   }
 
   ///
   /// Remove a Venue
   ///
-  Future<void> removeVenue({required String venueId}) async {
-   await _dio.delete('/venues/$venueId');
-  }
+  Future<VenueResponse?> removeVenue({required String venueId}) async {
+    final response = await _dio.delete('/venues/$venueId');
 
+    final responseJson = response.data as Map<String, dynamic>;
+
+    // Deserialize the generic API response.
+    final convertedResponse = ApiResponse<VenueResponse>.fromJson(
+      responseJson,
+      (json) {
+        if (json is! Map<String, dynamic>) {
+          throw const FormatException('Invalid venue details response.');
+        }
+
+        return VenueResponse.fromJson(json);
+      },
+    );
+
+    // Validate the API operation result.
+    if (!convertedResponse.success) {
+      throw Exception(
+        convertedResponse.message ?? 'Could not update venue details.',
+      );
+    }
+
+    final data = convertedResponse.data;
+
+    if (data == null) {
+      return null;
+    }
+
+    return data;
+  }
 }
 
 @riverpod

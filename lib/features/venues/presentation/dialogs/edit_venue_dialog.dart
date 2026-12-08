@@ -16,9 +16,9 @@ class EditVenueDialog extends ConsumerStatefulWidget {
   final VenueResponse venue;
 
   static Future<bool?> show(
-      BuildContext context, {
-        required VenueResponse venue,
-      }) {
+    BuildContext context, {
+    required VenueResponse venue,
+  }) {
     return showDialog<bool>(
       context: context,
       builder: (_) => EditVenueDialog(venue: venue),
@@ -74,13 +74,13 @@ class _EditVenueDialogState extends ConsumerState<EditVenueDialog>
     _venueDescriptionController.text = widget.venue.description ?? '';
     _venueTypeController.text = widget.venue.venueType ?? '';
 
-    _addressLine1Controller.text = widget.venue.addressLine1;
+    _addressLine1Controller.text = widget.venue.addressLine1 ?? '';
     _addressLine2Controller.text = widget.venue.addressLine2 ?? '';
-    _suburbController.text = widget.venue.suburb;
-    _cityController.text = widget.venue.city;
-    _provinceController.text = widget.venue.province;
+    _suburbController.text = widget.venue.suburb ?? '';
+    _cityController.text = widget.venue.city ?? '';
+    _provinceController.text = widget.venue.province ?? '';
     _postalCodeController.text = widget.venue.postalCode ?? '';
-    _countryController.text = widget.venue.country;
+    _countryController.text = widget.venue.country ?? '';
 
     _minimumCapacityController.text =
         widget.venue.minimumCapacity?.toString() ?? '';
@@ -222,10 +222,7 @@ class _EditVenueDialogState extends ConsumerState<EditVenueDialog>
   // Save
   // ---------------------------------------------------------------------------
 
-  Future<void> _save({
-    required ColorScheme cs,
-    required dynamic sem,
-  }) async {
+  Future<void> _save({required ColorScheme cs, required dynamic sem}) async {
     if (_isSaving) return;
 
     // Validate before starting the save operation.
@@ -252,12 +249,8 @@ class _EditVenueDialogState extends ConsumerState<EditVenueDialog>
           province: _provinceController.text.trim(),
           postalCode: _postalCodeController.text.trim(),
           country: _countryController.text.trim(),
-          minimumCapacity: int.tryParse(
-            _minimumCapacityController.text.trim(),
-          ),
-          maximumCapacity: int.tryParse(
-            _maximumCapacityController.text.trim(),
-          ),
+          minimumCapacity: int.tryParse(_minimumCapacityController.text.trim()),
+          maximumCapacity: int.tryParse(_maximumCapacityController.text.trim()),
           contactName: _contactNameController.text.trim(),
           contactEmail: _contactEmailController.text.trim(),
           contactPhone: _contactPhoneController.text.trim(),
@@ -314,19 +307,14 @@ class _EditVenueDialogState extends ConsumerState<EditVenueDialog>
       child: SizedBox(
         width: dialogWidth,
         child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: screenSize.height * 0.8,
-          ),
+          constraints: BoxConstraints(maxHeight: screenSize.height * 0.8),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Edit Venue',
-                  style: textTheme.headlineSmall,
-                ),
+                Text('Edit Venue', style: textTheme.headlineSmall),
                 const SizedBox(height: 16),
 
                 Flexible(
@@ -335,9 +323,7 @@ class _EditVenueDialogState extends ConsumerState<EditVenueDialog>
                       duration: const Duration(milliseconds: 200),
                       curve: Curves.easeInOut,
                       alignment: Alignment.topCenter,
-                      child: selectedCustomerDetailsView(
-                        venue: widget.venue,
-                      ),
+                      child: selectedCustomerDetailsView(venue: widget.venue),
                     ),
                   ),
                 ),
@@ -367,12 +353,10 @@ class _EditVenueDialogState extends ConsumerState<EditVenueDialog>
                           : () => _save(cs: cs, sem: sem),
                       child: _isSaving
                           ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                        ),
-                      )
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
                           : const Text('Save'),
                     ),
                   ],
@@ -404,22 +388,10 @@ class _EditVenueDialogState extends ConsumerState<EditVenueDialog>
               tabAlignment: TabAlignment.start,
               isScrollable: true,
               tabs: const [
-                Tab(
-                  icon: Icon(Icons.store_outlined),
-                  text: 'General',
-                ),
-                Tab(
-                  icon: Icon(Icons.contact_phone_outlined),
-                  text: 'Contact',
-                ),
-                Tab(
-                  icon: Icon(Icons.location_on_outlined),
-                  text: 'Address',
-                ),
-                Tab(
-                  icon: Icon(Icons.groups_outlined),
-                  text: 'Capacity',
-                ),
+                Tab(icon: Icon(Icons.store_outlined), text: 'General'),
+                Tab(icon: Icon(Icons.contact_phone_outlined), text: 'Contact'),
+                Tab(icon: Icon(Icons.location_on_outlined), text: 'Address'),
+                Tab(icon: Icon(Icons.groups_outlined), text: 'Capacity'),
               ],
             ),
           ),
@@ -487,25 +459,24 @@ class _EditVenueDialogState extends ConsumerState<EditVenueDialog>
                     items: VenueType.values
                         .map(
                           (type) => DropdownMenuItem<VenueType>(
-                        value: type,
-                        child: Text(type.toString()),
-                      ),
-                    )
+                            value: type,
+                            child: Text(type.toString()),
+                          ),
+                        )
                         .toList(),
                     initialValue: _venueTypeController.text.isNotEmpty
                         ? VenueType.values.cast<VenueType?>().firstWhere(
-                          (type) =>
-                      type.toString() ==
-                          _venueTypeController.text,
-                      orElse: () => null,
-                    )
+                            (type) =>
+                                type.toString() == _venueTypeController.text,
+                            orElse: () => null,
+                          )
                         : null,
                     onChanged: _isSaving
                         ? null
                         : (venueType) {
-                      _venueTypeController.text =
-                          venueType?.toString() ?? '';
-                    },
+                            _venueTypeController.text =
+                                venueType?.toString() ?? '';
+                          },
                     validator: (value) {
                       if (value == null) {
                         return 'Venue type is required';
@@ -611,8 +582,7 @@ class _EditVenueDialogState extends ConsumerState<EditVenueDialog>
                 labelText: 'Address Line 1',
                 border: OutlineInputBorder(),
               ),
-              validator: (value) =>
-                  _requiredValidator(value, 'Address line 1'),
+              validator: (value) => _requiredValidator(value, 'Address line 1'),
             ),
 
             const SizedBox(height: 16),
@@ -651,8 +621,7 @@ class _EditVenueDialogState extends ConsumerState<EditVenueDialog>
                       labelText: 'City',
                       border: OutlineInputBorder(),
                     ),
-                    validator: (value) =>
-                        _requiredValidator(value, 'City'),
+                    validator: (value) => _requiredValidator(value, 'City'),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -664,8 +633,7 @@ class _EditVenueDialogState extends ConsumerState<EditVenueDialog>
                       labelText: 'Province',
                       border: OutlineInputBorder(),
                     ),
-                    validator: (value) =>
-                        _requiredValidator(value, 'Province'),
+                    validator: (value) => _requiredValidator(value, 'Province'),
                   ),
                 ),
               ],
@@ -695,8 +663,7 @@ class _EditVenueDialogState extends ConsumerState<EditVenueDialog>
                       labelText: 'Country',
                       border: OutlineInputBorder(),
                     ),
-                    validator: (value) =>
-                        _requiredValidator(value, 'Country'),
+                    validator: (value) => _requiredValidator(value, 'Country'),
                   ),
                 ),
               ],

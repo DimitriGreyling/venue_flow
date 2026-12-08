@@ -154,44 +154,90 @@ class _DeleteCustomerDialogState extends ConsumerState<DeleteCustomerDialog> {
                 //   ],
                 // ),
 
+                // Row(
+                //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                //   children: [
+                //     ElevatedButton(
+                //       style: ElevatedButton.styleFrom(
+                //         backgroundColor: Colors.transparent,
+                //         // Removes solid background
+                //         shadowColor: Colors.transparent,
+                //         // Removes shadow elevation
+                //         side: BorderSide(color: cs.error, width: 1.5),
+                //         // Adds outline
+                //         foregroundColor: cs.onError, // Text colour
+                //       ),
+                //       onPressed: _isSaving
+                //           ? null
+                //           : () => Navigator.of(context).pop(false),
+                //       child: Text('Cancel', style: TextStyle(color: cs.error)),
+                //     ),
+                //     ElevatedButton(
+                //       style: ElevatedButton.styleFrom(
+                //         backgroundColor: Colors.transparent,
+                //         // Removes solid background
+                //         shadowColor: Colors.transparent,
+                //         // Removes shadow elevation
+                //         side: BorderSide(color: cs.primary, width: 1.5),
+                //         // Adds outline
+                //         foregroundColor: cs.onPrimary, // Text colour
+                //       ),
+                //       onPressed: _isSaving
+                //           ? null
+                //           : () => _remove(cs: cs, sem: sem),
+                //       child: _isSaving
+                //           ? const SizedBox(
+                //         width: 16,
+                //         height: 16,
+                //         child: CircularProgressIndicator(strokeWidth: 2),
+                //       )
+                //           : Text('Remove',style: TextStyle(color: cs.primary)),
+                //     ),
+                //   ],
+                // ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        // Removes solid background
-                        shadowColor: Colors.transparent,
-                        // Removes shadow elevation
-                        side: BorderSide(color: cs.error, width: 1.5),
-                        // Adds outline
-                        foregroundColor: cs.onError, // Text colour
+                    Expanded(
+                      child: FilledButton(
+                        style: ButtonStyle(
+                          backgroundColor: WidgetStateProperty.all(
+                            Theme.of(context).colorScheme.tertiary,
+                          ),
+                        ),
+                        onPressed: _isSaving
+                            ? null
+                            : () => Navigator.of(context).pop(false),
+                        child: Text(
+                          'Cancel',
+                          style: TextStyle(color: cs.onTertiary),
+                        ),
                       ),
-                      onPressed: _isSaving
-                          ? null
-                          : () => Navigator.of(context).pop(false),
-                      child: Text('Cancel', style: TextStyle(color: cs.error)),
                     ),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        // Removes solid background
-                        shadowColor: Colors.transparent,
-                        // Removes shadow elevation
-                        side: BorderSide(color: cs.primary, width: 1.5),
-                        // Adds outline
-                        foregroundColor: cs.onPrimary, // Text colour
+                    Spacer(),
+                    Expanded(
+                      child: FilledButton(
+                        style: ButtonStyle(
+                          backgroundColor: WidgetStateProperty.all(
+                            Theme.of(context).colorScheme.primary,
+                          ),
+                        ),
+                        onPressed: _isSaving
+                            ? null
+                            : () => _remove(cs: cs, sem: sem),
+                        child: _isSaving
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : Text(
+                                'Remove',
+                                style: TextStyle(color: cs.onPrimary),
+                              ),
                       ),
-                      onPressed: _isSaving
-                          ? null
-                          : () => _remove(cs: cs, sem: sem),
-                      child: _isSaving
-                          ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                          : Text('Remove',style: TextStyle(color: cs.primary)),
                     ),
                   ],
                 ),

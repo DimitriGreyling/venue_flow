@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:venue_flow_app/core/theme/app_theme.dart';
-import 'package:venue_flow_app/features/customers/domain/register_customer.dart';
-import 'package:venue_flow_app/features/customers/presentation/customer_controller.dart';
 import 'package:venue_flow_app/features/invoice/data/invoice_controller.dart';
 import 'package:venue_flow_app/features/invoice/domain/invoice_item.dart';
 import 'package:venue_flow_app/features/invoice/domain/invoice_number_reservation_response.dart';

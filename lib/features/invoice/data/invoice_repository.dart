@@ -6,6 +6,7 @@ import 'package:venue_flow_app/features/invoice/domain/add_invoice_request.dart'
 import 'package:venue_flow_app/features/invoice/domain/invoice_detail_response.dart';
 import 'package:venue_flow_app/features/invoice/domain/invoice_number_reservation_response.dart';
 import 'package:venue_flow_app/features/invoice/domain/list_invoice_response.dart';
+import '../../../core/domain/api_response.dart';
 import '../../../core/network/dio_client.dart';
 
 part 'invoice_repository.g.dart';
@@ -23,15 +24,60 @@ class InvoiceRepository {
     required int page,
     required int pageSize,
   }) async {
-    final response = await _dio.get(
+    final res = await _dio.get(
       '/invoices',
       queryParameters: {'page': page, 'pageSize': pageSize},
     );
 
-    return PagedResponse<ListInvoiceResponse>.fromJson(
-      response.data as Map<String, dynamic>,
-      (json) => ListInvoiceResponse.fromJson(json as Map<String, dynamic>),
-    );
+    final responseJson = res.data as Map<String, dynamic>;
+
+    final convertedResponse =
+        ApiResponse<PagedResponse<ListInvoiceResponse>>.fromJson(responseJson, (
+          json,
+        ) {
+          if (json is! Map<String, dynamic>) {
+            throw FormatException(
+              'Expected paginated object, received ${json.runtimeType}.',
+            );
+          }
+
+          final pagedResponse = PagedResponse<ListInvoiceResponse>.fromJson(
+            json,
+            (item) {
+              if (item is! Map<String, dynamic>) {
+                throw FormatException(
+                  'Expected invoice object, received ${item.runtimeType}.',
+                );
+              }
+
+              return ListInvoiceResponse.fromJson(item);
+            },
+          );
+
+          return pagedResponse;
+        });
+
+    if (!convertedResponse.success) {
+      throw Exception(convertedResponse.message ?? 'Could not load invoices.');
+    }
+
+    final data = convertedResponse.data;
+
+    if (data == null) {
+      throw const FormatException(
+        'Successful response contains no invoice data.',
+      );
+    }
+
+    return convertedResponse.data != null
+        ? convertedResponse.data!
+        : PagedResponse<ListInvoiceResponse>(
+            items: [],
+            page: 0,
+            pageSize: 10,
+            totalCount: 0,
+            totalPages: 0,
+          );
   }
 
   ///
@@ -40,22 +86,81 @@ class InvoiceRepository {
   Future<InvoiceDetailResponse> getInvoiceDetail({
     required String invoiceId,
   }) async {
-    final response = await _dio.get('/invoices/$invoiceId');
+    final res = await _dio.get('/invoices/$invoiceId');
 
-    return InvoiceDetailResponse.fromJson(
-      response.data as Map<String, dynamic>,
+    final responseJson = res.data as Map<String, dynamic>;
+
+    // Deserialize the generic API response.
+    final convertedResponse = ApiResponse<InvoiceDetailResponse>.fromJson(
+      responseJson,
+      (json) {
+        if (json is! Map<String, dynamic>) {
+          throw const FormatException('Invalid invoice details response.');
+        }
+
+        return InvoiceDetailResponse.fromJson(json);
+      },
     );
+
+    // Validate the API operation result.
+    if (!convertedResponse.success) {
+      throw Exception(
+        convertedResponse.message ?? 'Could not load invoice details.',
+      );
+    }
+
+    // Ensure the response contains data.
+    final data = convertedResponse.data;
+
+    if (data == null) {
+      throw const FormatException(
+        'The API returned a successful response without customer details.',
+      );
+    }
+
+    return data;
   }
 
   ///
   /// Reservation invoice number for current invoice
   ///
   Future<InvoiceNumberReservationResponse> getInvoiceReservation() async {
-    final response = await _dio.post('/invoices/reservations');
+    final res = await _dio.post('/invoices/reservations');
 
-    return InvoiceNumberReservationResponse.fromJson(
-      response.data as Map<String, dynamic>,
-    );
+    final responseJson = res.data as Map<String, dynamic>;
+
+    // Deserialize the generic API response.
+    final convertedResponse =
+        ApiResponse<InvoiceNumberReservationResponse>.fromJson(responseJson, (
+          json,
+        ) {
+          if (json is! Map<String, dynamic>) {
+            throw const FormatException(
+              'Invalid invoice number reservation response.',
+            );
+          }
+
+          return InvoiceNumberReservationResponse.fromJson(json);
+        });
+
+    // Validate the API operation result.
+    if (!convertedResponse.success) {
+      throw Exception(
+        convertedResponse.message ??
+            'Could not load invoice number reservation details.',
+      );
+    }
+
+    // Ensure the response contains data.
+    final data = convertedResponse.data;
+
+    if (data == null) {
+      throw const FormatException(
+        'The API returned a successful response without invoice number reservation details.',
+      );
+    }
+
+    return data;
   }
 
   ///
@@ -65,14 +170,42 @@ class InvoiceRepository {
     required AddInvoiceRequest addInvoiceRequest,
     required String reservationId,
   }) async {
-    final response = await _dio.post(
+    final res = await _dio.post(
       '/invoices/$reservationId',
       data: addInvoiceRequest.toJson(),
     );
 
-    return InvoiceDetailResponse.fromJson(
-      response.data as Map<String, dynamic>,
+    final responseJson = res.data as Map<String, dynamic>;
+
+    // Deserialize the generic API response.
+    final convertedResponse = ApiResponse<InvoiceDetailResponse>.fromJson(
+      responseJson,
+      (json) {
+        if (json is! Map<String, dynamic>) {
+          throw const FormatException('Invalid invoice details response.');
+        }
+
+        return InvoiceDetailResponse.fromJson(json);
+      },
     );
+
+    // Validate the API operation result.
+    if (!convertedResponse.success) {
+      throw Exception(
+        convertedResponse.message ?? 'Could not load invoice details.',
+      );
+    }
+
+    // Ensure the response contains data.
+    final data = convertedResponse.data;
+
+    if (data == null) {
+      throw const FormatException(
+        'The API returned a successful invoice details.',
+      );
+    }
+
+    return data;
   }
 }
 
