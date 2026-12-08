@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:venue_flow_app/features/appointment/domain/appointment_month.dart';
+import '../../../core/domain/api_response.dart';
 import '../../../core/network/dio_client.dart';
 import '../domain/appointment.dart';
 
@@ -23,33 +24,35 @@ class AppointmentsRepository {
       // },
     );
 
-    final data = response.data;
+    // Deserialize the generic API response.
+    final convertedResponse = ApiResponse<List<Appointment>>.fromJson(
+      response.data as Map<String, dynamic>,
+      (json) {
+        if (json is! List<dynamic>) {
+          throw const FormatException(
+            'Invalid customers response: expected a list.',
+          );
+        }
 
-    // Supports either a direct JSON array or a common wrapped response.
-    final List<dynamic> items;
+        return json.map((item) {
+          if (item is! Map<String, dynamic>) {
+            throw const FormatException('Invalid customer response.');
+          }
 
-    print('Response data: $data');
+          return Appointment.fromJson(item);
+        }).toList();
+      },
+    );
 
-    if (data is List) {
-      items = data;
-    } else if (data is Map<String, dynamic> && data['items'] is List) {
-      items = data['items'] as List<dynamic>;
-    } else if (data is Map<String, dynamic> && data['data'] is List) {
-      items = data['data'] as List<dynamic>;
-    } else {
-      throw const FormatException(
-        'Unexpected appointments API response format.',
+    // Validate the API operation result.
+    if (!convertedResponse.success) {
+      throw Exception(
+        convertedResponse.message ?? 'Could not get customers details.',
       );
     }
 
-    return items
-        .map(
-          (item) =>
-              Appointment.fromJson(Map<String, dynamic>.from(item as Map)),
-        )
-        .toList();
+    return convertedResponse.data!;
   }
-
 
   ///
   ///Bring back all appointments for a specific month and year, with the appointment IDs only. This is used to display the calendar with dots on the days that have appointments.
@@ -58,29 +61,94 @@ class AppointmentsRepository {
     required int year,
     required int month,
   }) async {
-    final response = await _dio.get(
+    final res = await _dio.get(
       '/appointments/calendar-month',
       queryParameters: {'year': year, 'month': month},
     );
 
-    final data = response.data;
+    // Validate the API response.
+    if (res.data is! Map<String, dynamic>) {
+      throw const FormatException(
+        'Invalid API response: expected a JSON object.',
+      );
+    }
 
-    print('Response data: $data');
+    final responseJson = res.data as Map<String, dynamic>;
 
-    return AppointmentMonth.fromJson(Map<String, dynamic>.from(data as Map));
+    // Deserialize the generic API response.
+    final convertedResponse = ApiResponse<AppointmentMonth>.fromJson(
+      responseJson,
+      (json) {
+        if (json is! Map<String, dynamic>) {
+          throw const FormatException('Invalid customer details response.');
+        }
+
+        return AppointmentMonth.fromJson(json);
+      },
+    );
+
+    // Validate the API operation result.
+    if (!convertedResponse.success) {
+      throw Exception(
+        convertedResponse.message ?? 'Could not load customer details.',
+      );
+    }
+
+    // Ensure the response contains data.
+    final data = convertedResponse.data;
+
+    if (data == null) {
+      throw const FormatException(
+        'The API returned a successful response without customer details.',
+      );
+    }
+
+    return data;
   }
 
   /// Get All details of the appointment using the ID
   Future<Appointment> getAppointmentInformationById({
     required String appointmentId,
   }) async {
-    final response = await _dio.get('/appointments/$appointmentId');
+    final res = await _dio.get('/appointments/$appointmentId');
 
-    final data = response.data;
+    // Validate the API response.
+    if (res.data is! Map<String, dynamic>) {
+      throw const FormatException(
+        'Invalid API response: expected a JSON object.',
+      );
+    }
 
-    print('Response data: $data');
+    final responseJson = res.data as Map<String, dynamic>;
 
-    return Appointment.fromJson(Map<String, dynamic>.from(data as Map));
+    // Deserialize the generic API response.
+    final convertedResponse = ApiResponse<Appointment>.fromJson(responseJson, (
+      json,
+    ) {
+      if (json is! Map<String, dynamic>) {
+        throw const FormatException('Invalid customer details response.');
+      }
+
+      return Appointment.fromJson(json);
+    });
+
+    // Validate the API operation result.
+    if (!convertedResponse.success) {
+      throw Exception(
+        convertedResponse.message ?? 'Could not load customer details.',
+      );
+    }
+
+    // Ensure the response contains data.
+    final data = convertedResponse.data;
+
+    if (data == null) {
+      throw const FormatException(
+        'The API returned a successful response without customer details.',
+      );
+    }
+
+    return data;
   }
 }
 

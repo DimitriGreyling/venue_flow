@@ -5,8 +5,7 @@ import 'package:venue_flow_app/features/form/domain/create_form_request.dart';
 import 'package:venue_flow_app/features/form/domain/create_form_response.dart';
 import 'package:venue_flow_app/features/form/domain/form_list_item.dart';
 import 'package:venue_flow_app/features/form/domain/form_version.dart';
-
-import '../../../core/enums/form_type.dart';
+import '../../../core/domain/api_response.dart';
 import '../../../core/network/dio_client.dart';
 import '../domain/add_form_version_request.dart';
 import '../domain/form_list_id.dart';
@@ -22,50 +21,169 @@ class FormRepository {
     required CreateFormRequest request,
   }) async {
     final response = await _dio.post('/forms', data: request.toJson());
-    return CreateFormResponse.fromJson(response.data);
+
+    final responseJson = response.data as Map<String, dynamic>;
+
+    // Deserialize the generic API response.
+    final convertedResponse = ApiResponse<CreateFormResponse>.fromJson(
+      responseJson,
+      (json) {
+        if (json is! Map<String, dynamic>) {
+          throw const FormatException('Invalid form details response.');
+        }
+
+        return CreateFormResponse.fromJson(json);
+      },
+    );
+
+    // Validate the API operation result.
+    if (!convertedResponse.success) {
+      throw Exception(
+        convertedResponse.message ?? 'Could not add form details.',
+      );
+    }
+
+    final data = convertedResponse.data;
+
+    if (data == null) {
+      throw const FormatException(
+        'The API returned a successful response without form details.',
+      );
+    }
+
+    return data;
   }
 
   Future<PagedResponse<FormListId>> getForms({
     required int page,
     required int pageSize,
   }) async {
-    final response = await _dio.get(
+    final res = await _dio.get(
       '/forms',
       queryParameters: {'page': page, 'pageSize': pageSize},
     );
-    return PagedResponse<FormListId>.fromJson(
-      response.data as Map<String, dynamic>,
-      (json) => FormListId.fromJson(json as Map<String, dynamic>),
+
+    final responseJson = res.data as Map<String, dynamic>;
+
+    final convertedResponse = ApiResponse<PagedResponse<FormListId>>.fromJson(
+      responseJson,
+      (json) {
+        if (json is! Map<String, dynamic>) {
+          throw FormatException(
+            'Expected paginated object, received ${json.runtimeType}.',
+          );
+        }
+
+        final pagedResponse = PagedResponse<FormListId>.fromJson(json, (item) {
+          if (item is! Map<String, dynamic>) {
+            throw FormatException(
+              'Expected venue object, received ${item.runtimeType}.',
+            );
+          }
+
+          return FormListId.fromJson(item);
+        });
+
+        return pagedResponse;
+      },
     );
+
+    if (!convertedResponse.success) {
+      throw Exception(convertedResponse.message ?? 'Could not load forms.');
+    }
+
+    final data = convertedResponse.data;
+
+    if (data == null) {
+      throw const FormatException('Successful response contains no form data.');
+    }
+
+    return convertedResponse.data != null
+        ? convertedResponse.data!
+        : PagedResponse<FormListId>(
+            items: [],
+            page: 0,
+            pageSize: 10,
+            totalCount: 0,
+            totalPages: 0,
+          );
   }
 
   Future<FormListItem> getFormById({required String formId}) async {
-    final response = await _dio.get('/forms/${formId}');
-    return FormListItem.fromJson(response.data as Map<String, dynamic>);
+    final res = await _dio.get('/forms/${formId}');
+
+    // Validate the API response.
+    if (res.data is! Map<String, dynamic>) {
+      throw const FormatException(
+        'Invalid API response: expected a JSON object.',
+      );
+    }
+
+    final responseJson = res.data as Map<String, dynamic>;
+
+    // Deserialize the generic API response.
+    final convertedResponse = ApiResponse<FormListItem>.fromJson(responseJson, (
+      json,
+    ) {
+      if (json is! Map<String, dynamic>) {
+        throw const FormatException('Invalid form details response.');
+      }
+
+      return FormListItem.fromJson(json);
+    });
+
+    // Validate the API operation result.
+    if (!convertedResponse.success) {
+      throw Exception(
+        convertedResponse.message ?? 'Could not load form details.',
+      );
+    }
+
+    // Ensure the response contains data.
+    final data = convertedResponse.data;
+
+    if (data == null) {
+      throw const FormatException(
+        'The API returned a successful response without form details.',
+      );
+    }
+
+    return data;
   }
 
   Future<List<FormVersion>> loadFormVersionsById({
     required String formId,
   }) async {
     final response = await _dio.get('/forms/$formId/versions');
-    final data = response.data;
 
-    // Supports either a direct JSON array or a common wrapped response.
-    final List<dynamic> items;
+    // Deserialize the generic API response.
+    final convertedResponse = ApiResponse<List<FormVersion>>.fromJson(
+      response.data as Map<String, dynamic>,
+      (json) {
+        if (json is! List<dynamic>) {
+          throw const FormatException(
+            'Invalid form version response: expected a list.',
+          );
+        }
 
-    if (data is List) {
-      items = data;
-    } else if (data is Map<String, dynamic> && data['items'] is List) {
-      items = data['items'] as List<dynamic>;
-    } else if (data is Map<String, dynamic> && data['data'] is List) {
-      items = data['data'] as List<dynamic>;
-    } else {
-      throw const FormatException(
-        'Unexpected appointments API response format.',
+        return json.map((item) {
+          if (item is! Map<String, dynamic>) {
+            throw const FormatException('Invalid form version response.');
+          }
+
+          return FormVersion.fromJson(item);
+        }).toList();
+      },
+    );
+
+    // Validate the API operation result.
+    if (!convertedResponse.success) {
+      throw Exception(
+        convertedResponse.message ?? 'Could not get form version details.',
       );
     }
 
-    return items.map((item) => FormVersion.fromJson(item)).toList();
+    return convertedResponse.data!;
   }
 
   ///
@@ -80,7 +198,35 @@ class FormRepository {
       data: addFormVersionRequest.toJson(),
     );
 
-    return FormVersion.fromJson(response.data);
+    final responseJson = response.data as Map<String, dynamic>;
+
+    // Deserialize the generic API response.
+    final convertedResponse = ApiResponse<FormVersion>.fromJson(responseJson, (
+      json,
+    ) {
+      if (json is! Map<String, dynamic>) {
+        throw const FormatException('Invalid form version details response.');
+      }
+
+      return FormVersion.fromJson(json);
+    });
+
+    // Validate the API operation result.
+    if (!convertedResponse.success) {
+      throw Exception(
+        convertedResponse.message ?? 'Could not add form version details.',
+      );
+    }
+
+    final data = convertedResponse.data;
+
+    if (data == null) {
+      throw const FormatException(
+        'The API returned a successful response without form version details.',
+      );
+    }
+
+    return data;
   }
 
   ///
@@ -89,7 +235,35 @@ class FormRepository {
   Future<String> deleteForm({required String formId}) async {
     final response = await _dio.delete('/forms/$formId');
 
-    return response.data;
+    final responseJson = response.data as Map<String, dynamic>;
+
+    // Deserialize the generic API response.
+    final convertedResponse = ApiResponse<String>.fromJson(responseJson, (
+      json,
+    ) {
+      if (json is! Map<String, dynamic>) {
+        throw const FormatException('Invalid form details response.');
+      }
+
+      return json as String;
+    });
+
+    // Validate the API operation result.
+    if (!convertedResponse.success) {
+      throw Exception(
+        convertedResponse.message ?? 'Could not delete form details.',
+      );
+    }
+
+    final data = convertedResponse.data;
+
+    if (data == null) {
+      throw const FormatException(
+        'The API returned a successful response without form details.',
+      );
+    }
+
+    return data;
   }
 }
 
