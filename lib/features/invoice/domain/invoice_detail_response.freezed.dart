@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$InvoiceDetailResponse {
 
- String get id; String get invoiceNumber; DateTime get invoiceDate; double get totalAmount; String get venueId; String get customerId; String get notes; DateTime get createdAt; DateTime get updatedAt; bool get isDeleted; String get createdByUserId; String get updatedByUserId; String get invoiceStatus; String? get email;
+ String get id; String get invoiceNumber; DateTime get invoiceDate; double get totalAmount; String get venueId; String get customerId; String? get notes; DateTime get createdAt; DateTime? get updatedAt; bool get isDeleted; String get createdByUserId; String get updatedByUserId; String? get invoiceStatus; String? get email;
 /// Create a copy of InvoiceDetailResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -54,7 +54,7 @@ abstract mixin class $InvoiceDetailResponseCopyWith<$Res>  {
   factory $InvoiceDetailResponseCopyWith(InvoiceDetailResponse value, $Res Function(InvoiceDetailResponse) _then) = _$InvoiceDetailResponseCopyWithImpl;
 @useResult
 $Res call({
- String id, String invoiceNumber, DateTime invoiceDate, double totalAmount, String venueId, String customerId, String notes, DateTime createdAt, DateTime updatedAt, bool isDeleted, String createdByUserId, String updatedByUserId, String invoiceStatus, String? email
+ String id, String invoiceNumber, DateTime invoiceDate, double totalAmount, String venueId, String customerId, String? notes, DateTime createdAt, DateTime? updatedAt, bool isDeleted, String createdByUserId, String updatedByUserId, String? invoiceStatus, String? email
 });
 
 
@@ -71,7 +71,7 @@ class _$InvoiceDetailResponseCopyWithImpl<$Res>
 
 /// Create a copy of InvoiceDetailResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? invoiceNumber = null,Object? invoiceDate = null,Object? totalAmount = null,Object? venueId = null,Object? customerId = null,Object? notes = null,Object? createdAt = null,Object? updatedAt = null,Object? isDeleted = null,Object? createdByUserId = null,Object? updatedByUserId = null,Object? invoiceStatus = null,Object? email = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? invoiceNumber = null,Object? invoiceDate = null,Object? totalAmount = null,Object? venueId = null,Object? customerId = null,Object? notes = freezed,Object? createdAt = null,Object? updatedAt = freezed,Object? isDeleted = null,Object? createdByUserId = null,Object? updatedByUserId = null,Object? invoiceStatus = freezed,Object? email = freezed,}) {
   return _then(InvoiceDetailResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,invoiceNumber: null == invoiceNumber ? _self.invoiceNumber : invoiceNumber // ignore: cast_nullable_to_non_nullable
@@ -79,14 +79,14 @@ as String,invoiceDate: null == invoiceDate ? _self.invoiceDate : invoiceDate // 
 as DateTime,totalAmount: null == totalAmount ? _self.totalAmount : totalAmount // ignore: cast_nullable_to_non_nullable
 as double,venueId: null == venueId ? _self.venueId : venueId // ignore: cast_nullable_to_non_nullable
 as String,customerId: null == customerId ? _self.customerId : customerId // ignore: cast_nullable_to_non_nullable
-as String,notes: null == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
-as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,isDeleted: null == isDeleted ? _self.isDeleted : isDeleted // ignore: cast_nullable_to_non_nullable
+as String,notes: freezed == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
+as String?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,isDeleted: null == isDeleted ? _self.isDeleted : isDeleted // ignore: cast_nullable_to_non_nullable
 as bool,createdByUserId: null == createdByUserId ? _self.createdByUserId : createdByUserId // ignore: cast_nullable_to_non_nullable
 as String,updatedByUserId: null == updatedByUserId ? _self.updatedByUserId : updatedByUserId // ignore: cast_nullable_to_non_nullable
-as String,invoiceStatus: null == invoiceStatus ? _self.invoiceStatus : invoiceStatus // ignore: cast_nullable_to_non_nullable
-as String,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String,invoiceStatus: freezed == invoiceStatus ? _self.invoiceStatus : invoiceStatus // ignore: cast_nullable_to_non_nullable
+as String?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -172,7 +172,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String invoiceNumber,  DateTime invoiceDate,  double totalAmount,  String venueId,  String customerId,  String notes,  DateTime createdAt,  DateTime updatedAt,  bool isDeleted,  String createdByUserId,  String updatedByUserId,  String invoiceStatus,  String? email)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String invoiceNumber,  DateTime invoiceDate,  double totalAmount,  String venueId,  String customerId,  String? notes,  DateTime createdAt,  DateTime? updatedAt,  bool isDeleted,  String createdByUserId,  String updatedByUserId,  String? invoiceStatus,  String? email)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _InvoiceDetailResponse() when $default != null:
 return $default(_that.id,_that.invoiceNumber,_that.invoiceDate,_that.totalAmount,_that.venueId,_that.customerId,_that.notes,_that.createdAt,_that.updatedAt,_that.isDeleted,_that.createdByUserId,_that.updatedByUserId,_that.invoiceStatus,_that.email);case _:
@@ -193,7 +193,7 @@ return $default(_that.id,_that.invoiceNumber,_that.invoiceDate,_that.totalAmount
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String invoiceNumber,  DateTime invoiceDate,  double totalAmount,  String venueId,  String customerId,  String notes,  DateTime createdAt,  DateTime updatedAt,  bool isDeleted,  String createdByUserId,  String updatedByUserId,  String invoiceStatus,  String? email)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String invoiceNumber,  DateTime invoiceDate,  double totalAmount,  String venueId,  String customerId,  String? notes,  DateTime createdAt,  DateTime? updatedAt,  bool isDeleted,  String createdByUserId,  String updatedByUserId,  String? invoiceStatus,  String? email)  $default,) {final _that = this;
 switch (_that) {
 case _InvoiceDetailResponse():
 return $default(_that.id,_that.invoiceNumber,_that.invoiceDate,_that.totalAmount,_that.venueId,_that.customerId,_that.notes,_that.createdAt,_that.updatedAt,_that.isDeleted,_that.createdByUserId,_that.updatedByUserId,_that.invoiceStatus,_that.email);case _:
@@ -213,7 +213,7 @@ return $default(_that.id,_that.invoiceNumber,_that.invoiceDate,_that.totalAmount
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String invoiceNumber,  DateTime invoiceDate,  double totalAmount,  String venueId,  String customerId,  String notes,  DateTime createdAt,  DateTime updatedAt,  bool isDeleted,  String createdByUserId,  String updatedByUserId,  String invoiceStatus,  String? email)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String invoiceNumber,  DateTime invoiceDate,  double totalAmount,  String venueId,  String customerId,  String? notes,  DateTime createdAt,  DateTime? updatedAt,  bool isDeleted,  String createdByUserId,  String updatedByUserId,  String? invoiceStatus,  String? email)?  $default,) {final _that = this;
 switch (_that) {
 case _InvoiceDetailResponse() when $default != null:
 return $default(_that.id,_that.invoiceNumber,_that.invoiceDate,_that.totalAmount,_that.venueId,_that.customerId,_that.notes,_that.createdAt,_that.updatedAt,_that.isDeleted,_that.createdByUserId,_that.updatedByUserId,_that.invoiceStatus,_that.email);case _:
@@ -228,7 +228,7 @@ return $default(_that.id,_that.invoiceNumber,_that.invoiceDate,_that.totalAmount
 @JsonSerializable()
 
 class _InvoiceDetailResponse implements InvoiceDetailResponse {
-  const _InvoiceDetailResponse({required this.id, required this.invoiceNumber, required this.invoiceDate, required this.totalAmount, required this.venueId, required this.customerId, required this.notes, required this.createdAt, required this.updatedAt, required this.isDeleted, required this.createdByUserId, required this.updatedByUserId, required this.invoiceStatus, this.email});
+  const _InvoiceDetailResponse({required this.id, required this.invoiceNumber, required this.invoiceDate, required this.totalAmount, required this.venueId, required this.customerId, this.notes, required this.createdAt, this.updatedAt, required this.isDeleted, required this.createdByUserId, required this.updatedByUserId, this.invoiceStatus, this.email});
   factory _InvoiceDetailResponse.fromJson(Map<String, dynamic> json) => _$InvoiceDetailResponseFromJson(json);
 
 @override final  String id;
@@ -237,13 +237,13 @@ class _InvoiceDetailResponse implements InvoiceDetailResponse {
 @override final  double totalAmount;
 @override final  String venueId;
 @override final  String customerId;
-@override final  String notes;
+@override final  String? notes;
 @override final  DateTime createdAt;
-@override final  DateTime updatedAt;
+@override final  DateTime? updatedAt;
 @override final  bool isDeleted;
 @override final  String createdByUserId;
 @override final  String updatedByUserId;
-@override final  String invoiceStatus;
+@override final  String? invoiceStatus;
 @override final  String? email;
 
 /// Create a copy of InvoiceDetailResponse
@@ -281,7 +281,7 @@ abstract mixin class _$InvoiceDetailResponseCopyWith<$Res> implements $InvoiceDe
   factory _$InvoiceDetailResponseCopyWith(_InvoiceDetailResponse value, $Res Function(_InvoiceDetailResponse) _then) = __$InvoiceDetailResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String invoiceNumber, DateTime invoiceDate, double totalAmount, String venueId, String customerId, String notes, DateTime createdAt, DateTime updatedAt, bool isDeleted, String createdByUserId, String updatedByUserId, String invoiceStatus, String? email
+ String id, String invoiceNumber, DateTime invoiceDate, double totalAmount, String venueId, String customerId, String? notes, DateTime createdAt, DateTime? updatedAt, bool isDeleted, String createdByUserId, String updatedByUserId, String? invoiceStatus, String? email
 });
 
 
@@ -298,7 +298,7 @@ class __$InvoiceDetailResponseCopyWithImpl<$Res>
 
 /// Create a copy of InvoiceDetailResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? invoiceNumber = null,Object? invoiceDate = null,Object? totalAmount = null,Object? venueId = null,Object? customerId = null,Object? notes = null,Object? createdAt = null,Object? updatedAt = null,Object? isDeleted = null,Object? createdByUserId = null,Object? updatedByUserId = null,Object? invoiceStatus = null,Object? email = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? invoiceNumber = null,Object? invoiceDate = null,Object? totalAmount = null,Object? venueId = null,Object? customerId = null,Object? notes = freezed,Object? createdAt = null,Object? updatedAt = freezed,Object? isDeleted = null,Object? createdByUserId = null,Object? updatedByUserId = null,Object? invoiceStatus = freezed,Object? email = freezed,}) {
   return _then(_InvoiceDetailResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,invoiceNumber: null == invoiceNumber ? _self.invoiceNumber : invoiceNumber // ignore: cast_nullable_to_non_nullable
@@ -306,14 +306,14 @@ as String,invoiceDate: null == invoiceDate ? _self.invoiceDate : invoiceDate // 
 as DateTime,totalAmount: null == totalAmount ? _self.totalAmount : totalAmount // ignore: cast_nullable_to_non_nullable
 as double,venueId: null == venueId ? _self.venueId : venueId // ignore: cast_nullable_to_non_nullable
 as String,customerId: null == customerId ? _self.customerId : customerId // ignore: cast_nullable_to_non_nullable
-as String,notes: null == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
-as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,isDeleted: null == isDeleted ? _self.isDeleted : isDeleted // ignore: cast_nullable_to_non_nullable
+as String,notes: freezed == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
+as String?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,isDeleted: null == isDeleted ? _self.isDeleted : isDeleted // ignore: cast_nullable_to_non_nullable
 as bool,createdByUserId: null == createdByUserId ? _self.createdByUserId : createdByUserId // ignore: cast_nullable_to_non_nullable
 as String,updatedByUserId: null == updatedByUserId ? _self.updatedByUserId : updatedByUserId // ignore: cast_nullable_to_non_nullable
-as String,invoiceStatus: null == invoiceStatus ? _self.invoiceStatus : invoiceStatus // ignore: cast_nullable_to_non_nullable
-as String,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String,invoiceStatus: freezed == invoiceStatus ? _self.invoiceStatus : invoiceStatus // ignore: cast_nullable_to_non_nullable
+as String?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

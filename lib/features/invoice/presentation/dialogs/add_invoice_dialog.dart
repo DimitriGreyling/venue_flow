@@ -76,7 +76,7 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
         addInvoiceRequest: AddInvoiceRequest(
           customerId: _selectedCustomer?.userId ?? '',
           venueId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
-          invoiceDate: DateTime.now(),
+          invoiceDate: DateTime.now().toUtc(),
           invoiceNumber: _invoiceNumber?.invoiceNumber ?? '',
           totalAmount: 0,
           isDeleted: false,
