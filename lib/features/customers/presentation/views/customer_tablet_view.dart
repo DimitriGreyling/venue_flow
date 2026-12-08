@@ -69,7 +69,7 @@ class _CustomerTabletViewState extends ConsumerState<CustomerTabletView> {
     final wide = MediaQuery.of(context).size.width >= _wideBreakpoint;
 
     return Scaffold(
-      drawer:Drawer(
+      drawer: Drawer(
         width: 240,
         backgroundColor: cs.surface,
         child: SideNav(activePath: '/forms'),
@@ -94,7 +94,10 @@ class _CustomerTabletViewState extends ConsumerState<CustomerTabletView> {
                             await AddCustomerDialog.show(context);
                             _refresh();
                           },
-                          icon: Icon(Mdi.accountPlusOutline,color: cs.onPrimary,),
+                          icon: Icon(
+                            Mdi.accountPlusOutline,
+                            color: cs.onPrimary,
+                          ),
                         ),
                       ),
                     ),
@@ -109,7 +112,7 @@ class _CustomerTabletViewState extends ConsumerState<CustomerTabletView> {
                             _refresh();
                           },
                           tooltip: 'Refresh',
-                          icon: Icon(Mdi.refresh,color: cs.onTertiary,),
+                          icon: Icon(Mdi.refresh, color: cs.onTertiary),
                         ),
                       ),
                     ),
