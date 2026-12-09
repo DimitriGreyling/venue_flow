@@ -135,7 +135,7 @@ class _CustomerMobileViewState extends ConsumerState<CustomerMobileView> {
       drawer: Drawer(
         width: 240,
         backgroundColor: cs.surface,
-        child: SideNav(activePath: '/forms'),
+        child: SideNav(activePath: '/customers'),
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {

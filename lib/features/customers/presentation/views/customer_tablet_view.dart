@@ -135,7 +135,7 @@ class _CustomerTabletViewState extends ConsumerState<CustomerTabletView> {
       drawer: Drawer(
         width: 240,
         backgroundColor: cs.surface,
-        child: SideNav(activePath: '/forms'),
+        child: SideNav(activePath: '/customers'),
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {
