@@ -28,11 +28,12 @@ class FormController extends _$FormController {
   }
 
   Future<PagedResponse<FormListId>> getForms({
-    required int page,
-    required int pageSize,
+    int page = 1,
+    int pageSize = 10,
+    String? searchTerm,
   }) async {
     final respository = ref.watch(formRepositoryProvider);
-    return await respository.getForms(page: page, pageSize: pageSize);
+    return await respository.getForms(page: page, pageSize: pageSize,searchTerm:searchTerm);
   }
 
   Future<FormListItem> getFormById({required String formId}) async {
@@ -81,11 +82,10 @@ class FormController extends _$FormController {
 //   }
 // }
 
-
 final formDetailsProvider = FutureProvider.family<FormListItem, String>((
-    ref,
-    formId,
-    ) async {
+  ref,
+  formId,
+) async {
   final controller = ref.read(formControllerProvider.notifier);
 
   return controller.getFormById(formId: formId);

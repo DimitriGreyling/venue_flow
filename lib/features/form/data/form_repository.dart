@@ -55,12 +55,17 @@ class FormRepository {
   }
 
   Future<PagedResponse<FormListId>> getForms({
-    required int page,
-    required int pageSize,
+    int? page = 1,
+    int? pageSize = 10,
+    String? searchTerm,
   }) async {
     final res = await _dio.get(
       '/forms',
-      queryParameters: {'page': page, 'pageSize': pageSize},
+      queryParameters: {
+        'page': page,
+        'pageSize': pageSize,
+        'searchTerm': searchTerm,
+      },
     );
 
     final responseJson = res.data as Map<String, dynamic>;

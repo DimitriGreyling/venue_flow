@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_mdi_icons/flutter_mdi_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +8,7 @@ import 'package:venue_flow_app/features/form/data/form_controller.dart';
 
 import '../../../../../core/domain/paged_response.dart';
 import '../../../../../core/theme/theme_x.dart';
+import '../../../../../core/utils/utils_helper.dart';
 import '../../../../../core/widgets/side_nav.dart';
 import '../../../../../core/widgets/top_bar.dart';
 import '../../../domain/form_list_id.dart';
@@ -19,6 +22,9 @@ class TableTabletView extends ConsumerStatefulWidget {
 }
 
 class _TableTabletViewState extends ConsumerState<TableTabletView> {
+  TextEditingController _searchTermController = TextEditingController();
+  Timer? _debounce;
+
   bool isLoading = true;
   PagedResponse<FormListId> forms = PagedResponse(
     items: [],
@@ -37,25 +43,84 @@ class _TableTabletViewState extends ConsumerState<TableTabletView> {
     DataColumn(label: Text('')),
   ];
 
+  int _requestId = 0;
+
   @override
   void initState() {
     super.initState();
     _fetchForms();
   }
 
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _searchTermController.dispose();
+
+    super.dispose();
+  }
+
   Future<void> _fetchForms() async {
-    final repository = ref.watch(formControllerProvider.notifier);
-    forms = await repository.getForms(page: pageNumber, pageSize: 10);
+    if (!mounted) return;
+
+    final requestId = ++_requestId;
 
     setState(() {
-      isLoading = false; // Turn off loading when data arrives
+      isLoading = true;
     });
+
+    try {
+      final repository = ref.watch(formControllerProvider.notifier);
+      final result = await repository.getForms(
+        page: pageNumber,
+        pageSize: UtilsHelper.pageSize,
+        searchTerm: _searchTermController.text,
+      );
+
+      setState(() {
+        forms = result;
+        isLoading = false; // Turn off loading when data arrives
+      });
+    } catch (error) {
+      if (!mounted || requestId != _requestId) return;
+
+      setState(() {
+        isLoading = false;
+      });
+
+      rethrow;
+    }
   }
 
   Future<void> _refresh() async {
-    ref.invalidate(formControllerProvider,asReload: true);
+    if (!mounted) return;
+
+    _debounce?.cancel();
+
+    ref.invalidate(formControllerProvider, asReload: true);
     ref.invalidate(formDetailsProvider);
+
     await _fetchForms();
+  }
+
+  void _clearSearch() {
+    _debounce?.cancel();
+
+    _searchTermController.clear();
+
+    pageNumber = 1;
+
+    _fetchForms();
+  }
+
+  void _onSearchChanged(String value) {
+    _debounce?.cancel();
+
+    _debounce = Timer(UtilsHelper.debounceDuration, () {
+      if (!mounted) return;
+
+      pageNumber = 1;
+      _fetchForms();
+    });
   }
 
   @override
@@ -81,6 +146,30 @@ class _TableTabletViewState extends ConsumerState<TableTabletView> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _searchTermController,
+                        decoration: InputDecoration(
+                          labelText: 'Search forms',
+                          hintText: 'Enter a name',
+                          border: const OutlineInputBorder(),
+                          prefixIcon: const Icon(Icons.search),
+                          suffixIcon: _searchTermController.text.isNotEmpty
+                              ? IconButton(
+                                  tooltip: 'Clear search',
+                                  onPressed: _clearSearch,
+                                  icon: const Icon(Icons.close),
+                                )
+                              : null,
+                        ),
+                        onChanged: (value) {
+                          setState(() {});
+
+                          _onSearchChanged(value);
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 8),
                     Material(
                       elevation: 2,
                       borderRadius: BorderRadius.circular(50),
@@ -91,7 +180,7 @@ class _TableTabletViewState extends ConsumerState<TableTabletView> {
                           onPressed: () async {
                             context.push('/forms/add');
                           },
-                          icon: Icon(Mdi.filePlus,color: cs.onPrimary,),
+                          icon: Icon(Mdi.filePlus, color: cs.onPrimary),
                         ),
                       ),
                     ),
@@ -106,7 +195,7 @@ class _TableTabletViewState extends ConsumerState<TableTabletView> {
                             _refresh();
                           },
                           tooltip: 'Refresh table',
-                          icon: Icon(Mdi.refresh,color: cs.onTertiary,),
+                          icon: Icon(Mdi.refresh, color: cs.onTertiary),
                         ),
                       ),
                     ),
