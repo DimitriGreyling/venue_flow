@@ -70,36 +70,23 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
     required AppSemanticColors sem,
   }) async {
     try {
+      // final repo = ref.watch(invoiceControllerProvider.notifier);
+
+      if (_isSaving) return;
+
+      setState(() {
+        _isSaving = true;
+      });
+
+      if (!_customerFormKey.currentState!.validate() ||
+          !_invoiceDetailsKey.currentState!.validate()) {
+        setState(() {
+          _isSaving = false;
+        });
+        return;
+      }
+
       final repo = ref.watch(invoiceControllerProvider.notifier);
-
-      await repo.createInvoice(
-        addInvoiceRequest: AddInvoiceRequest(
-          customerId: _selectedCustomer?.userId ?? '',
-          venueId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
-          invoiceDate: DateTime.now().toUtc(),
-          invoiceNumber: _invoiceNumber?.invoiceNumber ?? '',
-          totalAmount: 0,
-          isDeleted: false,
-          email: _selectedCustomer?.email ?? '',
-          notes: 'Notes',
-        ),
-        reservationId: _invoiceNumber?.reservationId ?? '',
-      );
-
-      // if (_isSaving) return;
-      //
-      // setState(() {
-      //   _isSaving = true;
-      // });
-      //
-      // if (!_formKey.currentState!.validate()) {
-      //   setState(() {
-      //     _isSaving = false;
-      //   });
-      //   return;
-      // }
-      //
-      // final repo = ref.watch(customerControllerProvider.notifier);
 
       // if (_isNewCustomer) {
       //   await repo.registerCustomer(
@@ -116,15 +103,29 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
       //   // );
       // }
 
+      final result = await repo.createInvoice(
+        addInvoiceRequest: AddInvoiceRequest(
+          customerId: _selectedCustomer?.userId ?? '',
+          venueId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+          invoiceDate: DateTime.now().toUtc(),
+          invoiceNumber: _invoiceNumber?.invoiceNumber ?? '',
+          totalAmount: 0,
+          isDeleted: false,
+          email: _selectedCustomer?.email ?? '',
+          notes: 'Notes',
+        ),
+        reservationId: _invoiceNumber?.reservationId ?? '',
+      );
+
       if (!mounted) return;
-      //
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: sem.success,
           content: Text('Invoice added successfully'),
         ),
       );
-      //
+
       Navigator.of(context).pop(true);
     } catch (e) {
       setState(() {
@@ -219,41 +220,6 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
                     ),
 
                     const SizedBox(height: 16),
-
-                    // Row(
-                    //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    //   children: [
-                    //     ElevatedButton(
-                    //       style: ElevatedButton.styleFrom(
-                    //         backgroundColor: cs.error,
-                    //         foregroundColor: cs.onError,
-                    //       ),
-                    //       onPressed: _isSaving
-                    //           ? null
-                    //           : () => Navigator.of(context).pop(false),
-                    //       child: const Text('Cancel'),
-                    //     ),
-                    //     ElevatedButton(
-                    //       style: ElevatedButton.styleFrom(
-                    //         backgroundColor: cs.primary,
-                    //         foregroundColor: cs.onPrimary,
-                    //       ),
-                    //       onPressed: _isSaving
-                    //           ? null
-                    //           : () => _save(cs: cs, sem: sem),
-                    //       child: _isSaving
-                    //           ? const SizedBox(
-                    //               width: 16,
-                    //               height: 16,
-                    //               child: CircularProgressIndicator(
-                    //                 strokeWidth: 2,
-                    //               ),
-                    //             )
-                    //           : const Text('Save'),
-                    //     ),
-                    //   ],
-                    // ),
-
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -270,7 +236,10 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
                           onPressed: _isSaving
                               ? null
                               : () => Navigator.of(context).pop(false),
-                          child: Text('Cancel', style: TextStyle(color: cs.error)),
+                          child: Text(
+                            'Cancel',
+                            style: TextStyle(color: cs.error),
+                          ),
                         ),
                         ElevatedButton(
                           style: ElevatedButton.styleFrom(
@@ -287,11 +256,16 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
                               : () => _save(cs: cs, sem: sem),
                           child: _isSaving
                               ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                              : Text('Add',style: TextStyle(color: cs.primary)),
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Text(
+                                  'Add',
+                                  style: TextStyle(color: cs.primary),
+                                ),
                         ),
                       ],
                     ),
