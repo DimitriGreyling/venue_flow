@@ -177,6 +177,7 @@ class _CustomerTabletViewState extends ConsumerState<CustomerTabletView> {
                       child: CircleAvatar(
                         backgroundColor: cs.primary,
                         child: IconButton(
+                          tooltip: 'Add customer',
                           onPressed: () async {
                             await AddCustomerDialog.show(context);
                             _refresh();
@@ -193,13 +194,14 @@ class _CustomerTabletViewState extends ConsumerState<CustomerTabletView> {
                       elevation: 2,
                       borderRadius: BorderRadius.circular(50),
                       child: CircleAvatar(
-                        backgroundColor: cs.tertiary,
+                        backgroundColor: cs.surfaceContainerHighest,
                         child: IconButton(
-                          onPressed: () {
-                            _refresh();
-                          },
-                          tooltip: 'Refresh',
-                          icon: Icon(Mdi.refresh, color: cs.onTertiary),
+                          tooltip: 'Refresh customers',
+                          onPressed: _refresh,
+                          icon: Icon(
+                            Mdi.refresh,
+                            color: cs.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ),

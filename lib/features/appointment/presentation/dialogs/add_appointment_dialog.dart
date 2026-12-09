@@ -122,47 +122,84 @@ class _AddAppointmentDialogState extends ConsumerState<AddAppointmentDialog>
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.sizeOf(context);
     final cs = Theme.of(context).colorScheme;
     final sem = context.semantic;
-
     final textTheme = Theme.of(context).textTheme;
 
-    final dialogWidth = screenSize.width > 800
-        ? screenSize.width * 0.6
-        : screenSize.width * 0.9;
+    // Responsive width with a maximum for larger screens.
+    final dialogWidth = (screenSize.width - 32).clamp(0.0, 560.0);
 
     return Dialog(
-      insetPadding: const EdgeInsets.all(16),
-      child: SizedBox(
-        width: dialogWidth,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: screenSize.height * 0.8),
+      insetPadding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 24,
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 560,
+          maxHeight: screenSize.height * 0.85,
+        ),
+        child: SizedBox(
+          width: dialogWidth,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Add Appointment', style: textTheme.headlineSmall),
-                const SizedBox(height: 16),
+                // Header
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Add Appointment',
+                        style: textTheme.headlineSmall,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Close',
+                      onPressed: _isSaving
+                          ? null
+                          : () => Navigator.of(context).pop(false),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ],
+                ),
 
+                const SizedBox(height: 8),
+
+                Text(
+                  'Enter the appointment details and select the customers.',
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: sem.textMuted,
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                // Form content
                 Flexible(
                   child: SingleChildScrollView(
                     child: Form(
                       key: _formKey,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           TextFormField(
                             controller: _titleController,
+                            enabled: !_isSaving,
                             decoration: const InputDecoration(
                               labelText: 'Appointment Title',
                               border: OutlineInputBorder(),
                             ),
                           ),
+
                           const SizedBox(height: 16),
+
                           DatePickerField(
                             initialValue: DateTime.now(),
                             label: 'Appointment Date',
@@ -172,12 +209,17 @@ class _AddAppointmentDialogState extends ConsumerState<AddAppointmentDialog>
                               });
                             },
                           ),
+
                           const SizedBox(height: 16),
+
                           CustomerMultiSelectAutoComplete(
                             onCustomersChanged: (customers) {
                               print(
-                                'Selected customers: ${customers.map((c) => c.fullName).join(', ')}',
+                                'Selected customers: '
+                                    '${customers.map((c) => c.fullName).join(', ')}',
                               );
+
+                              // Update your selected customers here when ready.
                               // setState(() {
                               //   _selectedCustomers = customers;
                               // });
@@ -189,78 +231,45 @@ class _AddAppointmentDialogState extends ConsumerState<AddAppointmentDialog>
                   ),
                 ),
 
-                const SizedBox(height: 16),
+                const SizedBox(height: 24),
 
-                // Row(
-                //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                //   children: [
-                //     ElevatedButton(
-                //       style: ElevatedButton.styleFrom(
-                //         backgroundColor: cs.error,
-                //         foregroundColor: cs.onError,
-                //       ),
-                //       onPressed: _isSaving
-                //           ? null
-                //           : () => Navigator.of(context).pop(false),
-                //       child: const Text('Cancel'),
-                //     ),
-                //     ElevatedButton(
-                //       style: ElevatedButton.styleFrom(
-                //         backgroundColor: cs.primary,
-                //         foregroundColor: cs.onPrimary,
-                //       ),
-                //       onPressed: _isSaving
-                //           ? null
-                //           : () => _save(cs: cs, sem: sem),
-                //       child: _isSaving
-                //           ? const SizedBox(
-                //               width: 16,
-                //               height: 16,
-                //               child: CircularProgressIndicator(strokeWidth: 2),
-                //             )
-                //           : const Text('Save'),
-                //     ),
-                //   ],
-                // ),
-
+                // Actions
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        // Removes solid background
-                        shadowColor: Colors.transparent,
-                        // Removes shadow elevation
-                        side: BorderSide(color: cs.error, width: 1.5),
-                        // Adds outline
-                        foregroundColor: cs.onError, // Text colour
+                    // Cancel
+                    OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(110, 44),
                       ),
                       onPressed: _isSaving
                           ? null
                           : () => Navigator.of(context).pop(false),
-                      child: Text('Cancel', style: TextStyle(color: cs.error)),
+                      child: const Text('Cancel'),
                     ),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        // Removes solid background
-                        shadowColor: Colors.transparent,
-                        // Removes shadow elevation
-                        side: BorderSide(color: cs.primary, width: 1.5),
-                        // Adds outline
-                        foregroundColor: cs.onPrimary, // Text colour
+
+                    const SizedBox(width: 12),
+
+                    FilledButton(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(120, 44),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                        ),
                       ),
                       onPressed: _isSaving
                           ? null
                           : () => _save(cs: cs, sem: sem),
                       child: _isSaving
-                          ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                          ? SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: cs.onPrimary,
+                        ),
                       )
-                          : Text('Add',style: TextStyle(color: cs.primary)),
+                          : const Text('Create Appointment'),
                     ),
                   ],
                 ),

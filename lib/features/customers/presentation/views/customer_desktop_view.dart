@@ -191,13 +191,14 @@ class _CustomerDesktopViewState extends ConsumerState<CustomerDesktopView> {
                       elevation: 2,
                       borderRadius: BorderRadius.circular(50),
                       child: CircleAvatar(
-                        backgroundColor: cs.tertiary,
+                        backgroundColor: cs.surfaceContainerHighest,
                         child: IconButton(
-                          onPressed: () {
-                            _refresh();
-                          },
-                          tooltip: 'Refresh',
-                          icon: Icon(Mdi.refresh, color: cs.onTertiary),
+                          tooltip: 'Refresh customers',
+                          onPressed: _refresh,
+                          icon: Icon(
+                            Mdi.refresh,
+                            color: cs.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ),
