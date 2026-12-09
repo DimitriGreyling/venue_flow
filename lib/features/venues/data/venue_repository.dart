@@ -87,11 +87,16 @@ class VenueRepository {
   Future<PagedResponse<VenueIdResponse>> getVenuesForOrganization({
     int? page = 1,
     int? pageSize = 10,
+    String? searchTerm,
   }) async {
     try {
       final res = await _dio.get(
         '/venues/venues',
-        queryParameters: {'page': page, 'pageSize': pageSize},
+        queryParameters: {
+          'page': page,
+          'pageSize': pageSize,
+          'searchTerm': searchTerm,
+        },
       );
 
       if (res.data is! Map<String, dynamic>) {
