@@ -11,7 +11,6 @@ import 'package:venue_flow_app/features/invoice/presentation/widgets/invoice_lin
 import '../../../../core/theme/theme_x.dart' show ThemeX;
 import '../../../../core/widgets/customer_auto_complete.dart';
 import '../../../customers/domain/customer.dart';
-import '../../../venues/domain/venue.dart';
 import '../../../venues/domain/venue_search_response.dart';
 import '../../domain/add_invoice_request.dart';
 
@@ -102,7 +101,7 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
       final result = await repo.createInvoice(
         addInvoiceRequest: AddInvoiceRequest(
           customerId: _selectedCustomer?.userId ?? '',
-          venueId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+          venueId: _selectedVenue?.id ?? '',
           invoiceDate: DateTime.now().toUtc(),
           invoiceNumber: _invoiceNumber?.invoiceNumber ?? '',
           totalAmount: 0,
@@ -350,21 +349,129 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Loading...', style: textTheme.headlineSmall),
+                      // Dialog header
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Create Invoice',
+                              style: textTheme.headlineSmall,
+                            ),
+                          ),
+                          const Icon(Icons.close),
+                        ],
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      // Invoice number
+                      Text(
+                        'INV-000000',
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: sem.textMuted,
+                        ),
+                      ),
+
                       const SizedBox(height: 16),
 
-                      Flexible(
+                      // Actual dialog tabs
+                      IgnorePointer(
+                        child: TabBar(
+                          controller: _tabController,
+                          tabAlignment: TabAlignment.start,
+                          isScrollable: true,
+                          tabs: const [
+                            Tab(
+                              icon: Icon(Mdi.accountOutline),
+                              text: 'Customer',
+                            ),
+                            Tab(
+                              icon: Icon(Mdi.storeOutline),
+                              text: 'Venue',
+                            ),
+                            Tab(
+                              icon: Icon(Icons.contact_phone_outlined),
+                              text: 'Invoice Details',
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      // Customer tab content
+                      SizedBox(
+                        height: MediaQuery.sizeOf(context).height * 0.5,
                         child: SingleChildScrollView(
                           child: Column(
-                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              ...List.generate(3, (index) {
-                                return Skeleton.leaf(
-                                  child: ListTile(
-                                    title: Text('Loading $index'),
+                              // Customer autocomplete
+                              TextFormField(
+                                enabled: false,
+                                decoration: const InputDecoration(
+                                  labelText: 'Search Customer',
+                                  hintText: 'Start typing to search for a customer',
+                                  border: OutlineInputBorder(),
+                                  prefixIcon: Icon(Icons.search),
+                                ),
+                              ),
+
+                              const SizedBox(height: 20),
+
+                              // Selected customer card
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: cs.surfaceContainerLow,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: cs.outlineVariant,
                                   ),
-                                );
-                              }),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Mdi.accountOutline,
+                                          size: 20,
+                                          color: cs.primary,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          'Selected Customer',
+                                          style: textTheme.titleSmall?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        const Spacer(),
+                                        const Icon(Icons.check_circle_outline),
+                                      ],
+                                    ),
+
+                                    const SizedBox(height: 16),
+
+                                    _buildSkeletonDetail(
+                                      label: 'Customer name',
+                                      value: 'Customer full name',
+                                      cs: cs,
+                                      textTheme: textTheme,
+                                    ),
+
+                                    const SizedBox(height: 12),
+
+                                    _buildSkeletonDetail(
+                                      label: 'Email address',
+                                      value: 'customer@example.com',
+                                      cs: cs,
+                                      textTheme: textTheme,
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -372,36 +479,30 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
 
                       const SizedBox(height: 16),
 
+                      // Actual dialog footer
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: cs.error,
-                              foregroundColor: cs.onError,
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              side: BorderSide(color: cs.error, width: 1.5),
+                              foregroundColor: cs.error,
                             ),
-                            onPressed: _isSaving
-                                ? null
-                                : () => Navigator.of(context).pop(false),
+                            onPressed: null,
                             child: const Text('Cancel'),
                           ),
+
                           ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: cs.primary,
-                              foregroundColor: cs.onPrimary,
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              side: BorderSide(color: cs.primary, width: 1.5),
+                              foregroundColor: cs.primary,
                             ),
-                            onPressed: _isSaving
-                                ? null
-                                : () => _save(cs: cs, sem: sem),
-                            child: _isSaving
-                                ? const SizedBox(
-                                    width: 16,
-                                    height: 16,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Text('Save'),
+                            onPressed: null,
+                            child: const Text('Add'),
                           ),
                         ],
                       ),
@@ -413,6 +514,32 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildSkeletonDetail({
+    required String label,
+    required String value,
+    required ColorScheme cs,
+    required TextTheme textTheme,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: textTheme.labelMedium?.copyWith(
+            color: cs.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
     );
   }
 
