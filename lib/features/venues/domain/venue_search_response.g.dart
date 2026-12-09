@@ -9,9 +9,9 @@ part of 'venue_search_response.dart';
 _VenueSearchResponse _$VenueSearchResponseFromJson(Map<String, dynamic> json) =>
     _VenueSearchResponse(
       id: json['id'] as String,
-      name: json['name'] as String,
-      venueType: json['venueType'] as String,
-      description: json['description'] as String,
+      name: json['name'] as String?,
+      venueType: json['venueType'] as String?,
+      description: json['description'] as String?,
     );
 
 Map<String, dynamic> _$VenueSearchResponseToJson(

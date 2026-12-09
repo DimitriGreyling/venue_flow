@@ -7,9 +7,9 @@ part 'venue_search_response.g.dart';
 abstract class VenueSearchResponse with _$VenueSearchResponse {
   const factory VenueSearchResponse({
     required String id,
-    required String name,
-    required String venueType,
-    required String description,
+    String? name,
+    String? venueType,
+    String? description,
   }) = _VenueSearchResponse;
 
   factory VenueSearchResponse.fromJson(Map<String, dynamic> json) =>

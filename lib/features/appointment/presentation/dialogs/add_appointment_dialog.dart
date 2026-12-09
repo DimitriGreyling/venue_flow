@@ -3,10 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:venue_flow_app/core/theme/app_theme.dart';
 import 'package:venue_flow_app/core/widgets/customer_multi_select_autocomplete.dart';
 import 'package:venue_flow_app/core/widgets/date_picker_field.dart';
-import 'package:venue_flow_app/features/customers/domain/register_customer.dart';
-import 'package:venue_flow_app/features/customers/presentation/customer_controller.dart';
 import '../../../../core/theme/theme_x.dart' show ThemeX;
-import '../../../../core/widgets/customer_auto_complete.dart';
 import '../../../customers/domain/customer.dart';
 
 ///
