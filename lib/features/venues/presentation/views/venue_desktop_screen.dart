@@ -157,15 +157,16 @@ class _VenueDesktopScreenState extends ConsumerState<VenueDesktopScreen> {
                           child: TextFormField(
                             controller: _searchTermController,
                             decoration: InputDecoration(
-                              labelText: 'Search',
+                              labelText: 'Search venues',
+                              hintText: 'Enter a name',
                               border: const OutlineInputBorder(),
-                              hintText: 'Acme Corp',
+                              prefixIcon: const Icon(Icons.search),
                               suffixIcon: _searchTermController.text.isNotEmpty
                                   ? IconButton(
-                                      tooltip: 'Clear search',
-                                      onPressed: _clearSearch,
-                                      icon: const Icon(Icons.close),
-                                    )
+                                tooltip: 'Clear search',
+                                onPressed: _clearSearch,
+                                icon: const Icon(Icons.close),
+                              )
                                   : null,
                             ),
                             onChanged: (value) {
