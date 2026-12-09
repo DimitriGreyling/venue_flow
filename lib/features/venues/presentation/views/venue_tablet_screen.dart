@@ -183,6 +183,7 @@ class _VenueTabletScreenState extends ConsumerState<VenueTabletScreen> {
                             backgroundColor: cs.primary,
                             child: IconButton(
                               onPressed: () async {
+                                await AddVenueDialog.show(context);
                                 _refresh();
                               },
                               icon: Icon(

@@ -163,10 +163,10 @@ class _VenueDesktopScreenState extends ConsumerState<VenueDesktopScreen> {
                               prefixIcon: const Icon(Icons.search),
                               suffixIcon: _searchTermController.text.isNotEmpty
                                   ? IconButton(
-                                tooltip: 'Clear search',
-                                onPressed: _clearSearch,
-                                icon: const Icon(Icons.close),
-                              )
+                                      tooltip: 'Clear search',
+                                      onPressed: _clearSearch,
+                                      icon: const Icon(Icons.close),
+                                    )
                                   : null,
                             ),
                             onChanged: (value) {
@@ -184,6 +184,7 @@ class _VenueDesktopScreenState extends ConsumerState<VenueDesktopScreen> {
                             backgroundColor: cs.primary,
                             child: IconButton(
                               onPressed: () async {
+                                await AddVenueDialog.show(context);
                                 _refresh();
                               },
                               icon: Icon(

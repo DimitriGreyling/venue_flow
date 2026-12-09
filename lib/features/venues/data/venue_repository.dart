@@ -145,8 +145,6 @@ class VenueRepository {
         );
       }
 
-      debugPrint('========== VENUES SUCCESS ==========');
-
       return data;
     } catch (error, stackTrace) {
       Error.throwWithStackTrace(error, stackTrace);
