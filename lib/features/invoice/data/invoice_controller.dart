@@ -24,7 +24,10 @@ class InvoiceController extends _$InvoiceController {
     required pageSize,
   }) async {
     final repo = ref.watch(invoiceRepositoryProvider);
-    return await repo.getInvoicesForOrganization(page: page, pageSize: pageSize);
+    return await repo.getInvoicesForOrganization(
+      page: page,
+      pageSize: pageSize,
+    );
   }
 
   Future<InvoiceDetailResponse> getInvoiceDetail({
@@ -54,6 +57,14 @@ class InvoiceController extends _$InvoiceController {
       addInvoiceRequest: addInvoiceRequest,
       reservationId: reservationId,
     );
+  }
+
+  ///
+  /// Remove invoice
+  ///
+  Future<String?> removeInvoice({required String invoiceId}) async {
+    final repo = ref.watch(invoiceRepositoryProvider);
+    return await repo.removeInvoice(invoiceId: invoiceId);
   }
 }
 

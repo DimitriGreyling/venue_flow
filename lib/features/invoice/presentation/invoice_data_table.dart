@@ -7,6 +7,7 @@ import 'package:venue_flow_app/core/utils/utils_helper.dart';
 import 'package:venue_flow_app/features/invoice/data/invoice_controller.dart';
 import 'package:venue_flow_app/features/invoice/domain/invoice_detail_response.dart';
 import 'package:venue_flow_app/features/invoice/domain/list_invoice_response.dart';
+import 'package:venue_flow_app/features/invoice/presentation/dialogs/delete_invoice_dialog.dart';
 import '../../../core/domain/paged_response.dart';
 
 class InvoiceDataTable extends ConsumerStatefulWidget {
@@ -133,10 +134,10 @@ class _InvoiceDataTableState extends ConsumerState<InvoiceDataTable> {
                                         ),
                                         IconButton(
                                           onPressed: () async {
-                                            // await DeleteCustomerDialog.show(
-                                            //   context,
-                                            //   invoice,
-                                            // );
+                                            await DeleteInvoiceDialog.show(
+                                              context,
+                                              invoice,
+                                            );
 
                                             if (!mounted) return;
 

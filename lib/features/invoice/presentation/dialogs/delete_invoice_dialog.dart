@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:venue_flow_app/core/theme/app_theme.dart';
-import 'package:venue_flow_app/features/customers/domain/register_customer.dart';
 import 'package:venue_flow_app/features/customers/presentation/customer_controller.dart';
-import 'package:venue_flow_app/features/invoice/domain/invoice_detail_response.dart';
+import 'package:venue_flow_app/features/invoice/data/invoice_controller.dart';
 import '../../../../core/theme/theme_x.dart';
-import '../../../../core/widgets/customer_auto_complete.dart';
+import '../../domain/invoice_detail_response.dart';
 
 ///
-/// Dialog popup for confirming to remove a invoice from a organization
+/// Dialog popup for confirming to remove a customer from a organization
 ///
 class DeleteInvoiceDialog extends ConsumerStatefulWidget {
   const DeleteInvoiceDialog({super.key, required this.invoice});
@@ -33,8 +32,6 @@ class DeleteInvoiceDialog extends ConsumerStatefulWidget {
 class _DeleteInvoiceDialogState extends ConsumerState<DeleteInvoiceDialog> {
   bool _isSaving = false;
 
-  InvoiceDetailResponse? _selectedInvoice;
-
   @override
   void dispose() {
     super.dispose();
@@ -51,16 +48,16 @@ class _DeleteInvoiceDialogState extends ConsumerState<DeleteInvoiceDialog> {
         _isSaving = true;
       });
 
-      final repo = ref.watch(customerControllerProvider.notifier);
+      final repo = ref.watch(invoiceControllerProvider.notifier);
 
-      await repo.removeCustomer(widget.invoice.invoiceNumber);
+      await repo.removeInvoice(invoiceId: widget.invoice.id);
 
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: sem.success,
-          content: Text('Customer removed successfully'),
+          content: Text('Invoice removed successfully'),
         ),
       );
 
@@ -85,114 +82,127 @@ class _DeleteInvoiceDialogState extends ConsumerState<DeleteInvoiceDialog> {
   @override
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.sizeOf(context);
-    final cs = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     final sem = context.semantic;
-    final textTheme = Theme.of(context).textTheme;
+    final textTheme = theme.textTheme;
 
-    final dialogWidth = screenSize.width > 800
-        ? screenSize.width * 0.6
-        : screenSize.width * 0.9;
+    // Keep the confirmation dialog compact on desktop
+    // while allowing it to fit smaller screens.
+    final dialogWidth = (screenSize.width - 32).clamp(0.0, 520.0).toDouble();
 
     return Dialog(
-      insetPadding: const EdgeInsets.all(16),
-      child: SizedBox(
-        width: dialogWidth,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: screenSize.height * 0.8),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 520,
+          maxHeight: screenSize.height * 0.85,
+        ),
+        child: SizedBox(
+          width: dialogWidth,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Remove Customer', style: textTheme.headlineSmall),
-                const SizedBox(height: 16),
-
-                Flexible(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      children: [
-                        Text(
-                          'Are you sure you want to remove the customer "${widget.invoice.invoiceNumber}" from the organization? This action cannot be undone.',
-                          style: textTheme.bodyMedium,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-
-                // Row(
-                //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                //   children: [
-                //     ElevatedButton(
-                //       style: ElevatedButton.styleFrom(
-                //         backgroundColor: cs.error,
-                //         foregroundColor: cs.onError,
-                //       ),
-                //       onPressed: _isSaving
-                //           ? null
-                //           : () => Navigator.of(context).pop(false),
-                //       child: const Text('Cancel'),
-                //     ),
-                //     ElevatedButton(
-                //       style: ElevatedButton.styleFrom(
-                //         backgroundColor: cs.primary,
-                //         foregroundColor: cs.onPrimary,
-                //       ),
-                //       onPressed: _isSaving
-                //           ? null
-                //           : () => _remove(cs: cs, sem: sem),
-                //       child: _isSaving
-                //           ? const SizedBox(
-                //               width: 16,
-                //               height: 16,
-                //               child: CircularProgressIndicator(strokeWidth: 2),
-                //             )
-                //           : const Text('Save'),
-                //     ),
-                //   ],
-                // ),
+                // -----------------------------------------------------------
+                // Header
+                // -----------------------------------------------------------
 
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        // Removes solid background
-                        shadowColor: Colors.transparent,
-                        // Removes shadow elevation
-                        side: BorderSide(color: cs.error, width: 1.5),
-                        // Adds outline
-                        foregroundColor: cs.onError, // Text colour
+                    Expanded(
+                      child: Text(
+                        'Remove Invoice',
+                        style: textTheme.headlineSmall,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Close',
+                      onPressed: _isSaving
+                          ? null
+                          : () => Navigator.of(context).pop(false),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ],
+                ),
+
+                Text(
+                  widget.invoice.invoiceNumber,
+                  style: textTheme.bodyMedium?.copyWith(color: sem.textMuted),
+                ),
+
+                const SizedBox(height: 24),
+
+                // -----------------------------------------------------------
+                // Confirmation message
+                // -----------------------------------------------------------
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.warning_amber_rounded,
+                      color: cs.error,
+                      size: 24,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Are you sure you want to remove '
+                        '"${widget.invoice.invoiceNumber}" from this organization? '
+                        'This action cannot be undone.',
+                        style: textTheme.bodyMedium,
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 24),
+
+                // -----------------------------------------------------------
+                // Footer
+                // -----------------------------------------------------------
+                Divider(height: 1, color: sem.borderSubtle),
+
+                const SizedBox(height: 16),
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    // Cancel
+                    OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(120, 44),
                       ),
                       onPressed: _isSaving
                           ? null
                           : () => Navigator.of(context).pop(false),
-                      child: Text('Cancel', style: TextStyle(color: cs.error)),
+                      child: const Text('Cancel'),
                     ),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        // Removes solid background
-                        shadowColor: Colors.transparent,
-                        // Removes shadow elevation
-                        side: BorderSide(color: cs.primary, width: 1.5),
-                        // Adds outline
-                        foregroundColor: cs.onPrimary, // Text colour
+
+                    const SizedBox(width: 12),
+
+                    // Destructive action
+                    FilledButton(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(110, 44),
+                        backgroundColor: cs.error,
+                        foregroundColor: cs.onError,
                       ),
                       onPressed: _isSaving
                           ? null
                           : () => _remove(cs: cs, sem: sem),
                       child: _isSaving
-                          ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                          : Text('Remove',style: TextStyle(color: cs.primary)),
+                          ? SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: cs.onError,
+                              ),
+                            )
+                          : const Text('Remove'),
                     ),
                   ],
                 ),
