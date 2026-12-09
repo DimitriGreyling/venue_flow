@@ -1,139 +1,310 @@
+
 import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter_mdi_icons/flutter_mdi_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:venue_flow_app/features/venues/data/venue_repository.dart';
-import 'package:venue_flow_app/features/venues/domain/venue.dart';
 import 'package:venue_flow_app/features/venues/domain/venue_search_response.dart';
-
-import '../../features/customers/data/customer_repository.dart';
-import '../../features/customers/domain/customer.dart';
 
 class VenueAutoComplete extends ConsumerStatefulWidget {
   const VenueAutoComplete({
     super.key,
     this.isDisabled = false,
     required this.onVenueSelected,
+    this.disableClearButton = false,
   });
 
   final bool isDisabled;
+  final bool disableClearButton;
   final ValueChanged<VenueSearchResponse?> onVenueSelected;
 
   @override
-  ConsumerState<VenueAutoComplete> createState() => _VenueAutoCompleteState();
+  ConsumerState<VenueAutoComplete> createState() =>
+      _VenueAutoCompleteState();
 }
 
 class _VenueAutoCompleteState extends ConsumerState<VenueAutoComplete> {
-  // Timer used for debouncing
   Timer? _debounceTimer;
 
-  // Local cache of options to return during the debounce wait period if needed,
-  // or we can use a Completer to bridge the Future.
-  List<VenueSearchResponse> _lastOptions = [];
+  final ValueNotifier<bool> _isLoading = ValueNotifier<bool>(false);
 
-  final ValueNotifier<bool> _isLoading = ValueNotifier(false);
+  bool _hasSelectedVenue = false;
+
+  FocusNode? _autocompleteFocusNode;
+
+  Completer<Iterable<VenueSearchResponse>>? _pendingSearchCompleter;
+
+  int _searchGeneration = 0;
 
   @override
   void dispose() {
-    _debounceTimer?.cancel();
+    _cancelPendingSearch();
     _isLoading.dispose();
+
     super.dispose();
+  }
+
+  void _cancelPendingSearch() {
+    _searchGeneration++;
+
+    _debounceTimer?.cancel();
+    _debounceTimer = null;
+
+    final completer = _pendingSearchCompleter;
+    _pendingSearchCompleter = null;
+
+    if (completer != null && !completer.isCompleted) {
+      completer.complete(
+        const Iterable<VenueSearchResponse>.empty(),
+      );
+    }
+
+    _isLoading.value = false;
+  }
+
+  void _selectVenue(VenueSearchResponse venue) {
+    _cancelPendingSearch();
+
+    // Unfocus before changing the TextField to read-only.
+    _autocompleteFocusNode?.unfocus();
+
+    setState(() {
+      _hasSelectedVenue = true;
+    });
+
+    widget.onVenueSelected(venue);
+  }
+
+  void _clearVenue({
+    required TextEditingController controller,
+    required FocusNode focusNode,
+  }) {
+    _cancelPendingSearch();
+
+    // Unfocus before changing the field back to editable.
+    focusNode.unfocus();
+
+    controller.clear();
+
+    setState(() {
+      _hasSelectedVenue = false;
+    });
+
+    widget.onVenueSelected(null);
+
+    // Restore focus after Flutter has rebuilt the editable field.
+    if (!widget.isDisabled) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_hasSelectedVenue) {
+          focusNode.requestFocus();
+        }
+      });
+    }
+  }
+
+  Future<Iterable<VenueSearchResponse>> _searchVenues(
+      String query,
+      ) {
+    _cancelPendingSearch();
+
+    if (query.isEmpty || widget.isDisabled || _hasSelectedVenue) {
+      return Future.value(
+        const Iterable<VenueSearchResponse>.empty(),
+      );
+    }
+
+    final generation = _searchGeneration;
+
+    final completer =
+    Completer<Iterable<VenueSearchResponse>>();
+
+    _pendingSearchCompleter = completer;
+
+    _isLoading.value = true;
+
+    _debounceTimer = Timer(
+      const Duration(milliseconds: 500),
+          () async {
+        try {
+          final repository = ref.read(venueRepositoryProvider);
+
+          final venues = await repository.searchVenues(
+            searchTerm: query,
+          );
+
+          if (generation == _searchGeneration &&
+              !completer.isCompleted) {
+            completer.complete(venues);
+          }
+        } catch (e) {
+          debugPrint('Venue search error: $e');
+
+          if (!completer.isCompleted) {
+            completer.complete(
+              const Iterable<VenueSearchResponse>.empty(),
+            );
+          }
+        } finally {
+          if (generation == _searchGeneration && mounted) {
+            _pendingSearchCompleter = null;
+            _isLoading.value = false;
+          }
+        }
+      },
+    );
+
+    return completer.future;
   }
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Autocomplete<VenueSearchResponse>(
-      displayStringForOption: (VenueSearchResponse venue) => venue.name,
+      displayStringForOption: (venue) => venue.name ??'',
 
-      optionsBuilder: (TextEditingValue textEditingValue) async {
-        final query = textEditingValue.text.trim();
-
-        if (query.isEmpty) {
-          _debounceTimer?.cancel();
-          _isLoading.value = false;
-          return const Iterable<VenueSearchResponse>.empty();
-        }
-
-        // Cancel the previous timer if the user is still typing
-        if (_debounceTimer?.isActive ?? false) {
-          _debounceTimer!.cancel();
-          _isLoading.value = false;
-        }
-        _isLoading.value = true;
-        // Create a Completer to bridge the asynchronous Future with the debounce timer
-        final completer = Completer<Iterable<VenueSearchResponse>>();
-
-        _debounceTimer = Timer(const Duration(milliseconds: 500), () async {
-          try {
-            final repository = ref.read(venueRepositoryProvider);
-            final venues = await repository.searchVenues(searchTerm: query);
-            _lastOptions = venues;
-            completer.complete(venues);
-          } catch (e) {
-            _isLoading.value = false;
-            debugPrint('Search error: $e');
-            completer.complete(const Iterable<VenueSearchResponse>.empty());
-          } finally {
-            _isLoading.value = false;
-          }
-        });
-
-        return completer.future;
+      optionsBuilder: (textEditingValue) {
+        return _searchVenues(
+          textEditingValue.text.trim(),
+        );
       },
 
-      onSelected: widget.isDisabled
-          ? null
-          : (VenueSearchResponse selection) {
-              debugPrint('Selected: ${selection.name} ${selection.id}');
-              widget.onVenueSelected(selection);
-            },
-      fieldViewBuilder:
-          (context, textEditingController, focusNode, onFieldSubmitted) {
-            return ValueListenableBuilder<TextEditingValue>(
+      onSelected: _selectVenue,
+
+      fieldViewBuilder: (
+          context,
+          textEditingController,
+          focusNode,
+          onFieldSubmitted,
+          ) {
+        _autocompleteFocusNode = focusNode;
+
+        return TextField(
+          controller: textEditingController,
+          focusNode: focusNode,
+
+          // Lock the field after a venue has been selected.
+          readOnly: widget.isDisabled || _hasSelectedVenue,
+
+          decoration: InputDecoration(
+            labelText: _hasSelectedVenue
+                ? 'Venue selected'
+                : 'Search Venue',
+
+            hintText: _hasSelectedVenue
+                ? 'Click the clear button to change venue'
+                : 'Start typing to search for a venue',
+
+            border: const OutlineInputBorder(),
+
+            filled: _hasSelectedVenue,
+            fillColor: _hasSelectedVenue
+                ? colorScheme.surfaceContainerHighest
+                : null,
+
+            prefixIcon: Icon(
+              _hasSelectedVenue
+                  ? Icons.store_outlined
+                  : Icons.search,
+            ),
+
+            suffixIcon: ValueListenableBuilder<TextEditingValue>(
               valueListenable: textEditingController,
               builder: (context, value, _) {
-                return TextField(
-                  enabled: !widget.isDisabled,
-                  controller: textEditingController,
-                  focusNode: focusNode,
-                  decoration: InputDecoration(
-                    labelText: 'Search Venue',
-                    border: const OutlineInputBorder(),
-                    prefixIcon: const Icon(Icons.search),
-                    suffixIcon: ValueListenableBuilder<bool>(
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (_hasSelectedVenue)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 4),
+                        child: Tooltip(
+                          message:
+                          'Clear the selected venue to choose another',
+                          child: Icon(
+                            Icons.lock_outline,
+                            size: 18,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+
+                    ValueListenableBuilder<bool>(
                       valueListenable: _isLoading,
                       builder: (context, isLoading, _) {
-                        if (isLoading) {
-                          return const Padding(
-                            padding: EdgeInsets.all(12),
-                            child: SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
+                        if (!isLoading) {
+                          return const SizedBox.shrink();
+                        }
+
+                        return const Padding(
+                          padding: EdgeInsets.all(12),
+                          child: SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
                             ),
-                          );
-                        }
-
-                        if (value.text.isNotEmpty) {
-                          return IconButton(
-                            tooltip: 'Clear customer',
-                            icon: const Icon(Icons.clear),
-                            onPressed: () {
-                              textEditingController.clear();
-                              widget.onVenueSelected(null);
-                              focusNode.requestFocus();
-                            },
-                          );
-                        }
-
-                        return const SizedBox.shrink();
+                          ),
+                        );
                       },
                     ),
-                  ),
+
+                    if (value.text.isNotEmpty)
+                      IconButton(
+                        tooltip: _hasSelectedVenue
+                            ? 'Clear selection to choose another venue'
+                            : 'Clear venue',
+                        icon: const Icon(Icons.clear),
+                        onPressed: widget.disableClearButton
+                            ? null
+                            : () {
+                          _clearVenue(
+                            controller: textEditingController,
+                            focusNode: focusNode,
+                          );
+                        },
+                      ),
+                  ],
                 );
               },
-            );
-          },
+            ),
+          ),
+
+          onSubmitted: (_) => onFieldSubmitted(),
+        );
+      },
+
+      optionsViewBuilder: (
+          context,
+          onSelected,
+          options,
+          ) {
+        return Align(
+          alignment: Alignment.topLeft,
+          child: Material(
+            elevation: 4,
+            borderRadius: BorderRadius.circular(8),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxHeight: 250,
+                maxWidth: 400,
+              ),
+              child: ListView.builder(
+                padding: EdgeInsets.zero,
+                shrinkWrap: true,
+                itemCount: options.length,
+                itemBuilder: (context, index) {
+                  final venue = options.elementAt(index);
+
+                  return ListTile(
+                    title: Text(venue.name ??''),
+                    onTap: () => onSelected(venue),
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

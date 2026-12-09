@@ -15,14 +15,18 @@ _InvoiceDetailResponse _$InvoiceDetailResponseFromJson(
   totalAmount: (json['totalAmount'] as num).toDouble(),
   venueId: json['venueId'] as String,
   customerId: json['customerId'] as String,
-  notes: json['notes'] as String,
+  notes: json['notes'] as String?,
   createdAt: DateTime.parse(json['createdAt'] as String),
-  updatedAt: DateTime.parse(json['updatedAt'] as String),
+  updatedAt: json['updatedAt'] == null
+      ? null
+      : DateTime.parse(json['updatedAt'] as String),
   isDeleted: json['isDeleted'] as bool,
   createdByUserId: json['createdByUserId'] as String,
   updatedByUserId: json['updatedByUserId'] as String,
-  invoiceStatus: json['invoiceStatus'] as String,
+  invoiceStatus: json['invoiceStatus'] as String?,
   email: json['email'] as String?,
+  customerEmail: json['customerEmail'] as String?,
+  sentBy: json['sentBy'] as String?,
 );
 
 Map<String, dynamic> _$InvoiceDetailResponseToJson(
@@ -36,10 +40,12 @@ Map<String, dynamic> _$InvoiceDetailResponseToJson(
   'customerId': instance.customerId,
   'notes': instance.notes,
   'createdAt': instance.createdAt.toIso8601String(),
-  'updatedAt': instance.updatedAt.toIso8601String(),
+  'updatedAt': instance.updatedAt?.toIso8601String(),
   'isDeleted': instance.isDeleted,
   'createdByUserId': instance.createdByUserId,
   'updatedByUserId': instance.updatedByUserId,
   'invoiceStatus': instance.invoiceStatus,
   'email': instance.email,
+  'customerEmail': instance.customerEmail,
+  'sentBy': instance.sentBy,
 };

@@ -33,7 +33,7 @@ final class FormControllerProvider
   FormController create() => FormController();
 }
 
-String _$formControllerHash() => r'e01cf13f6ef2114e50d4888fd5514bec78e964e6';
+String _$formControllerHash() => r'53339da834a975a2427d8b153baf5b54ed293d26';
 
 abstract class _$FormController extends $AsyncNotifier<void> {
   FutureOr<void> build();

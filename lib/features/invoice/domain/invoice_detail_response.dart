@@ -13,14 +13,16 @@ abstract class InvoiceDetailResponse with _$InvoiceDetailResponse {
     required double totalAmount,
     required String venueId,
     required String customerId,
-    required String notes,
+    String? notes,
     required DateTime createdAt,
-    required DateTime updatedAt,
+    DateTime? updatedAt,
     required bool isDeleted,
     required String createdByUserId,
     required String updatedByUserId,
-    required String invoiceStatus,
+    String? invoiceStatus,
     String? email,
+    String? customerEmail,
+    String? sentBy,
   }) = _InvoiceDetailResponse;
 
   factory InvoiceDetailResponse.fromJson(Map<String, dynamic> json) =>

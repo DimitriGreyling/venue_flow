@@ -62,10 +62,15 @@ class CustomerRepository {
   Future<PagedResponse<MemberResponse>> getMembersForOrg({
     int page = 1,
     int pageSize = 20,
+    String? searchTerm,
   }) async {
     final res = await _dio.get(
       '/organizations/members',
-      queryParameters: {'page': page, 'pageSize': pageSize},
+      queryParameters: {
+        'page': page,
+        'pageSize': pageSize,
+        'searchTerm': searchTerm,
+      },
     );
 
     if (res.data is! Map<String, dynamic>) {
@@ -170,7 +175,9 @@ class CustomerRepository {
   }
 
   ///Post call for adding a customer that already exist in the system
-  Future<AddCustomerResponse> registerCustomer(RegisterCustomer customer) async {
+  Future<AddCustomerResponse> registerCustomer(
+    RegisterCustomer customer,
+  ) async {
     final response = await _dio.post(
       '/organizations/members/register',
       data: customer.toJson(),
@@ -179,15 +186,16 @@ class CustomerRepository {
     final responseJson = response.data as Map<String, dynamic>;
 
     // Deserialize the generic API response.
-    final convertedResponse = ApiResponse<AddCustomerResponse>.fromJson(responseJson, (
-      json,
-    ) {
-      if (json is! Map<String, dynamic>) {
-        throw const FormatException('Invalid customer details response.');
-      }
+    final convertedResponse = ApiResponse<AddCustomerResponse>.fromJson(
+      responseJson,
+      (json) {
+        if (json is! Map<String, dynamic>) {
+          throw const FormatException('Invalid customer details response.');
+        }
 
-      return AddCustomerResponse.fromJson(json);
-    });
+        return AddCustomerResponse.fromJson(json);
+      },
+    );
 
     // Validate the API operation result.
     if (!convertedResponse.success) {

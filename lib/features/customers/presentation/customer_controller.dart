@@ -40,9 +40,10 @@ class CustomerController extends _$CustomerController {
   Future<PagedResponse<MemberResponse>> getMembersForOrg({
     int page = 1,
     int pageSize = 20,
+    String? searchTerm,
   }) async {
     final repository = ref.read(customerRepositoryProvider);
-    return await repository.getMembersForOrg(page: page, pageSize: pageSize);
+    return await repository.getMembersForOrg(page: page, pageSize: pageSize,searchTerm: searchTerm);
   }
 
   ///Fetch customer details by user id

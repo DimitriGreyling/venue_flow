@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_mdi_icons/flutter_mdi_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:venue_flow_app/core/theme/app_theme.dart';
+import 'package:venue_flow_app/core/widgets/venue_auto_complete.dart';
 import 'package:venue_flow_app/features/invoice/data/invoice_controller.dart';
 import 'package:venue_flow_app/features/invoice/domain/invoice_item.dart';
 import 'package:venue_flow_app/features/invoice/domain/invoice_number_reservation_response.dart';
@@ -9,6 +11,7 @@ import 'package:venue_flow_app/features/invoice/presentation/widgets/invoice_lin
 import '../../../../core/theme/theme_x.dart' show ThemeX;
 import '../../../../core/widgets/customer_auto_complete.dart';
 import '../../../customers/domain/customer.dart';
+import '../../../venues/domain/venue_search_response.dart';
 import '../../domain/add_invoice_request.dart';
 
 ///
@@ -32,6 +35,7 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
     with TickerProviderStateMixin {
   //form keys
   final _customerFormKey = GlobalKey<FormState>();
+  final _venueFormKey = GlobalKey<FormState>();
   final _invoiceDetailsKey = GlobalKey<FormState>();
 
   //Tab Controller for invoices
@@ -40,7 +44,10 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
   bool _isSaving = false;
 
   Customer? _selectedCustomer;
+  VenueSearchResponse? _selectedVenue;
+
   bool _isCustomerSelected = false;
+  bool _isVenueSelected = false;
 
   //Invoice line items array
   List<InvoiceItem> _invoiceItems = [];
@@ -53,7 +60,7 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
   void initState() {
     super.initState();
 
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
   }
 
   @override
@@ -70,13 +77,32 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
     required AppSemanticColors sem,
   }) async {
     try {
+      // final repo = ref.watch(invoiceControllerProvider.notifier);
+
+      if (_isSaving) return;
+
+      setState(() {
+        _isSaving = true;
+      });
+
+      final isValid = _validateSelections(sem: sem, cs: cs);
+
+      if (!_customerFormKey.currentState!.validate() ||
+          !_invoiceDetailsKey.currentState!.validate() ||
+          !isValid) {
+        setState(() {
+          _isSaving = false;
+        });
+        return;
+      }
+
       final repo = ref.watch(invoiceControllerProvider.notifier);
 
-      await repo.createInvoice(
+      final result = await repo.createInvoice(
         addInvoiceRequest: AddInvoiceRequest(
           customerId: _selectedCustomer?.userId ?? '',
-          venueId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
-          invoiceDate: DateTime.now(),
+          venueId: _selectedVenue?.id ?? '',
+          invoiceDate: DateTime.now().toUtc(),
           invoiceNumber: _invoiceNumber?.invoiceNumber ?? '',
           totalAmount: 0,
           isDeleted: false,
@@ -86,46 +112,16 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
         reservationId: _invoiceNumber?.reservationId ?? '',
       );
 
-      // if (_isSaving) return;
-      //
-      // setState(() {
-      //   _isSaving = true;
-      // });
-      //
-      // if (!_formKey.currentState!.validate()) {
-      //   setState(() {
-      //     _isSaving = false;
-      //   });
-      //   return;
-      // }
-      //
-      // final repo = ref.watch(customerControllerProvider.notifier);
+      if (!mounted) return;
 
-      // if (_isNewCustomer) {
-      //   await repo.registerCustomer(
-      //     /// Password will be over written by the system and sent to the user via email
-      //     RegisterCustomer(
-      //       firstName: _firstNameController.text,
-      //       lastName: _surnameController.text,
-      //       email: _emailController.text,
-      //     ),
-      //   );
-      // } else {
-      //   // await repo.linkCustomer(
-      //   //   LinkCustomerToOrg(userId: _selectedCustomer!.userId, roleId: ''),
-      //   // );
-      // }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: sem.success,
+          content: Text('Invoice added successfully'),
+        ),
+      );
 
-      // if (!mounted) return;
-      //
-      // ScaffoldMessenger.of(context).showSnackBar(
-      //   SnackBar(
-      //     backgroundColor: sem.success,
-      //     content: Text('Invoice added successfully'),
-      //   ),
-      // );
-      //
-      // Navigator.of(context).pop(true);
+      Navigator.of(context).pop(true);
     } catch (e) {
       setState(() {
         _isSaving = false;
@@ -141,6 +137,39 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
         _isSaving = false;
       });
     }
+  }
+
+  bool _validateSelections({
+    required AppSemanticColors sem,
+    required ColorScheme cs,
+  }) {
+    if (_selectedCustomer == null || _selectedCustomer!.userId.isEmpty) {
+      _tabController.animateTo(0);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: cs.error,
+          content: const Text('Please select a customer before continuing.'),
+        ),
+      );
+
+      return false;
+    }
+
+    if (_selectedVenue == null || _selectedVenue!.id.isEmpty) {
+      _tabController.animateTo(1);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: cs.error,
+          content: const Text('Please select a venue before continuing.'),
+        ),
+      );
+
+      return false;
+    }
+
+    return true;
   }
 
   String? _requiredValidator(String? value, String fieldName) {
@@ -161,6 +190,20 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
       setState(() {
         _selectedCustomer = selectedCustomer;
         _isCustomerSelected = true;
+      });
+    }
+  }
+
+  void _onVenueSelected(VenueSearchResponse? selectedVenue) {
+    if (selectedVenue == null) {
+      setState(() {
+        _selectedVenue = null;
+        _isVenueSelected = false;
+      });
+    } else {
+      setState(() {
+        _selectedVenue = selectedVenue;
+        _isVenueSelected = true;
       });
     }
   }
@@ -200,10 +243,31 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Create Invoice', style: textTheme.headlineSmall),
+                    // Dialog header.
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Create Invoice',
+                            style: textTheme.headlineSmall,
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Close',
+                          onPressed: _isSaving
+                              ? null
+                              : () => Navigator.of(context).pop(false),
+                          icon: const Icon(Icons.close),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+
                     Text(
                       invoiceData.invoiceNumber,
-                      style: textTheme.bodyMedium,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: sem.textMuted,
+                      ),
                     ),
                     const SizedBox(height: 16),
 
@@ -219,41 +283,6 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
                     ),
 
                     const SizedBox(height: 16),
-
-                    // Row(
-                    //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    //   children: [
-                    //     ElevatedButton(
-                    //       style: ElevatedButton.styleFrom(
-                    //         backgroundColor: cs.error,
-                    //         foregroundColor: cs.onError,
-                    //       ),
-                    //       onPressed: _isSaving
-                    //           ? null
-                    //           : () => Navigator.of(context).pop(false),
-                    //       child: const Text('Cancel'),
-                    //     ),
-                    //     ElevatedButton(
-                    //       style: ElevatedButton.styleFrom(
-                    //         backgroundColor: cs.primary,
-                    //         foregroundColor: cs.onPrimary,
-                    //       ),
-                    //       onPressed: _isSaving
-                    //           ? null
-                    //           : () => _save(cs: cs, sem: sem),
-                    //       child: _isSaving
-                    //           ? const SizedBox(
-                    //               width: 16,
-                    //               height: 16,
-                    //               child: CircularProgressIndicator(
-                    //                 strokeWidth: 2,
-                    //               ),
-                    //             )
-                    //           : const Text('Save'),
-                    //     ),
-                    //   ],
-                    // ),
-
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -270,7 +299,10 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
                           onPressed: _isSaving
                               ? null
                               : () => Navigator.of(context).pop(false),
-                          child: Text('Cancel', style: TextStyle(color: cs.error)),
+                          child: Text(
+                            'Cancel',
+                            style: TextStyle(color: cs.error),
+                          ),
                         ),
                         ElevatedButton(
                           style: ElevatedButton.styleFrom(
@@ -287,11 +319,16 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
                               : () => _save(cs: cs, sem: sem),
                           child: _isSaving
                               ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                              : Text('Add',style: TextStyle(color: cs.primary)),
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Text(
+                                  'Add',
+                                  style: TextStyle(color: cs.primary),
+                                ),
                         ),
                       ],
                     ),
@@ -312,21 +349,129 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Loading...', style: textTheme.headlineSmall),
+                      // Dialog header
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Create Invoice',
+                              style: textTheme.headlineSmall,
+                            ),
+                          ),
+                          const Icon(Icons.close),
+                        ],
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      // Invoice number
+                      Text(
+                        'INV-000000',
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: sem.textMuted,
+                        ),
+                      ),
+
                       const SizedBox(height: 16),
 
-                      Flexible(
+                      // Actual dialog tabs
+                      IgnorePointer(
+                        child: TabBar(
+                          controller: _tabController,
+                          tabAlignment: TabAlignment.start,
+                          isScrollable: true,
+                          tabs: const [
+                            Tab(
+                              icon: Icon(Mdi.accountOutline),
+                              text: 'Customer',
+                            ),
+                            Tab(
+                              icon: Icon(Mdi.storeOutline),
+                              text: 'Venue',
+                            ),
+                            Tab(
+                              icon: Icon(Icons.contact_phone_outlined),
+                              text: 'Invoice Details',
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      // Customer tab content
+                      SizedBox(
+                        height: MediaQuery.sizeOf(context).height * 0.5,
                         child: SingleChildScrollView(
                           child: Column(
-                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              ...List.generate(3, (index) {
-                                return Skeleton.leaf(
-                                  child: ListTile(
-                                    title: Text('Loading $index'),
+                              // Customer autocomplete
+                              TextFormField(
+                                enabled: false,
+                                decoration: const InputDecoration(
+                                  labelText: 'Search Customer',
+                                  hintText: 'Start typing to search for a customer',
+                                  border: OutlineInputBorder(),
+                                  prefixIcon: Icon(Icons.search),
+                                ),
+                              ),
+
+                              const SizedBox(height: 20),
+
+                              // Selected customer card
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: cs.surfaceContainerLow,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: cs.outlineVariant,
                                   ),
-                                );
-                              }),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Mdi.accountOutline,
+                                          size: 20,
+                                          color: cs.primary,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          'Selected Customer',
+                                          style: textTheme.titleSmall?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        const Spacer(),
+                                        const Icon(Icons.check_circle_outline),
+                                      ],
+                                    ),
+
+                                    const SizedBox(height: 16),
+
+                                    _buildSkeletonDetail(
+                                      label: 'Customer name',
+                                      value: 'Customer full name',
+                                      cs: cs,
+                                      textTheme: textTheme,
+                                    ),
+
+                                    const SizedBox(height: 12),
+
+                                    _buildSkeletonDetail(
+                                      label: 'Email address',
+                                      value: 'customer@example.com',
+                                      cs: cs,
+                                      textTheme: textTheme,
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -334,36 +479,30 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
 
                       const SizedBox(height: 16),
 
+                      // Actual dialog footer
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: cs.error,
-                              foregroundColor: cs.onError,
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              side: BorderSide(color: cs.error, width: 1.5),
+                              foregroundColor: cs.error,
                             ),
-                            onPressed: _isSaving
-                                ? null
-                                : () => Navigator.of(context).pop(false),
+                            onPressed: null,
                             child: const Text('Cancel'),
                           ),
+
                           ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: cs.primary,
-                              foregroundColor: cs.onPrimary,
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              side: BorderSide(color: cs.primary, width: 1.5),
+                              foregroundColor: cs.primary,
                             ),
-                            onPressed: _isSaving
-                                ? null
-                                : () => _save(cs: cs, sem: sem),
-                            child: _isSaving
-                                ? const SizedBox(
-                                    width: 16,
-                                    height: 16,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Text('Save'),
+                            onPressed: null,
+                            child: const Text('Add'),
                           ),
                         ],
                       ),
@@ -375,6 +514,32 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildSkeletonDetail({
+    required String label,
+    required String value,
+    required ColorScheme cs,
+    required TextTheme textTheme,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: textTheme.labelMedium?.copyWith(
+            color: cs.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
     );
   }
 
@@ -393,7 +558,8 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
               tabAlignment: TabAlignment.start,
               isScrollable: true,
               tabs: const [
-                Tab(icon: Icon(Icons.store_outlined), text: 'Customer'),
+                Tab(icon: Icon(Mdi.accountOutline), text: 'Customer'),
+                Tab(icon: Icon(Mdi.storeOutline), text: 'Venue'),
                 Tab(
                   icon: Icon(Icons.contact_phone_outlined),
                   text: 'Invoice Details',
@@ -417,6 +583,7 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
                 index: _tabController.index,
                 children: [
                   _buildCustomerTab(cs: cs, sem: sem),
+                  _buildVenueTab(cs: cs, sem: sem),
                   _buildInvoiceDetails(cs: cs, sem: sem),
                 ],
               );
@@ -427,10 +594,109 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
     );
   }
 
+  Widget _buildVenueTab({
+    required ColorScheme cs,
+    required AppSemanticColors sem,
+  }) {
+    final venue = _selectedVenue;
+    final hasSelectedVenue = venue != null && _isVenueSelected;
+
+    return Form(
+      key: _venueFormKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          VenueAutoComplete(
+            onVenueSelected: _onVenueSelected,
+            isDisabled: _isSaving || _isVenueSelected,
+          ),
+
+          if (hasSelectedVenue) ...[
+            const SizedBox(height: 20),
+
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: cs.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: cs.outlineVariant),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Mdi.storeOutline, size: 20, color: cs.primary),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Selected Venue',
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      Icon(Icons.check_circle, size: 18, color: sem.success),
+                    ],
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  _buildVenueDetail(
+                    cs: cs,
+                    label: 'Venue name',
+                    value: venue.name,
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  _buildVenueDetail(
+                    cs: cs,
+                    label: 'Description',
+                    value: venue.description,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildVenueDetail({
+    required ColorScheme cs,
+    required String label,
+    required String? value,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: Theme.of(
+            context,
+          ).textTheme.labelMedium?.copyWith(color: cs.onSurfaceVariant),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value?.trim().isNotEmpty == true ? value! : 'Not provided',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: cs.onSurface,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildCustomerTab({
     required ColorScheme cs,
     required AppSemanticColors sem,
   }) {
+    final customer = _selectedCustomer;
+    final hasSelectedCustomer = customer != null && _isCustomerSelected;
+
     return Form(
       key: _customerFormKey,
       child: Column(
@@ -440,20 +706,57 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
             onCustomerSelected: _onCustomerSelected,
             isDisabled: _isSaving || _isCustomerSelected,
           ),
-          if (_selectedCustomer != null && _isCustomerSelected)
-            const SizedBox(height: 8),
-          if (_selectedCustomer != null && _isCustomerSelected)
-            Text('Customer information:'),
-          if (_selectedCustomer != null && _isCustomerSelected)
-            const SizedBox(height: 8),
-          if (_selectedCustomer != null && _isCustomerSelected)
-            Text(
-              'Name: ${_selectedCustomer?.firstName ?? ''} ${_selectedCustomer?.lastName ?? ''}',
+
+          if (hasSelectedCustomer) ...[
+            const SizedBox(height: 20),
+
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: cs.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: cs.outlineVariant),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Mdi.accountOutline, size: 20, color: cs.primary),
+                      const SizedBox(width: 8),
+
+                      Expanded(
+                        child: Text(
+                          'Selected Customer',
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+
+                      Icon(Icons.check_circle, size: 18, color: sem.success),
+                    ],
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  _buildVenueDetail(
+                    cs: cs,
+                    label: 'Customer name',
+                    value: '${customer.firstName} ${customer.lastName}',
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  _buildVenueDetail(
+                    cs: cs,
+                    label: 'Email address',
+                    value: customer.email,
+                  ),
+                ],
+              ),
             ),
-          if (_selectedCustomer != null && _isCustomerSelected)
-            const SizedBox(height: 8),
-          if (_selectedCustomer != null && _isCustomerSelected)
-            Text('Email: ${_selectedCustomer?.email ?? ''}'),
+          ],
         ],
       ),
     );
@@ -467,17 +770,21 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
       key: _invoiceDetailsKey,
       child: SingleChildScrollView(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             TextFormField(
               enabled: !_isSaving,
               controller: _invoiceDescriptionController,
               decoration: const InputDecoration(
                 labelText: 'Invoice description',
+                hintText: 'Enter a description for this invoice',
                 border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.description_outlined),
               ),
               validator: (value) =>
                   _requiredValidator(value, 'Invoice description'),
             ),
+            const SizedBox(height: 24),
             InvoiceLineItemsEditor(
               onChanged: _onInvoiceItemsChanged,
               currencySymbol: 'R',

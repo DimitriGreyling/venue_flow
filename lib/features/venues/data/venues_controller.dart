@@ -37,11 +37,13 @@ class VenuesController extends _$VenuesController {
   Future<PagedResponse<VenueIdResponse>> getVenuesForOrganization({
     int page = 1,
     int pageSize = 10,
+    String? searchTerm,
   }) async {
     final repository = ref.watch(venueRepositoryProvider);
     return await repository.getVenuesForOrganization(
       page: page,
       pageSize: pageSize,
+      searchTerm: searchTerm
     );
   }
 

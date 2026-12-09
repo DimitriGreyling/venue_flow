@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$VenueSearchResponse {
 
- String get id; String get name; String get venueType; String get description;
+ String get id; String? get name; String? get venueType; String? get description;
 /// Create a copy of VenueSearchResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -54,7 +54,7 @@ abstract mixin class $VenueSearchResponseCopyWith<$Res>  {
   factory $VenueSearchResponseCopyWith(VenueSearchResponse value, $Res Function(VenueSearchResponse) _then) = _$VenueSearchResponseCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String venueType, String description
+ String id, String? name, String? venueType, String? description
 });
 
 
@@ -71,13 +71,13 @@ class _$VenueSearchResponseCopyWithImpl<$Res>
 
 /// Create a copy of VenueSearchResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? venueType = null,Object? description = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = freezed,Object? venueType = freezed,Object? description = freezed,}) {
   return _then(VenueSearchResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,venueType: null == venueType ? _self.venueType : venueType // ignore: cast_nullable_to_non_nullable
-as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
-as String,
+as String,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String?,venueType: freezed == venueType ? _self.venueType : venueType // ignore: cast_nullable_to_non_nullable
+as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -162,7 +162,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String venueType,  String description)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String? name,  String? venueType,  String? description)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _VenueSearchResponse() when $default != null:
 return $default(_that.id,_that.name,_that.venueType,_that.description);case _:
@@ -183,7 +183,7 @@ return $default(_that.id,_that.name,_that.venueType,_that.description);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String venueType,  String description)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String? name,  String? venueType,  String? description)  $default,) {final _that = this;
 switch (_that) {
 case _VenueSearchResponse():
 return $default(_that.id,_that.name,_that.venueType,_that.description);case _:
@@ -203,7 +203,7 @@ return $default(_that.id,_that.name,_that.venueType,_that.description);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String venueType,  String description)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String? name,  String? venueType,  String? description)?  $default,) {final _that = this;
 switch (_that) {
 case _VenueSearchResponse() when $default != null:
 return $default(_that.id,_that.name,_that.venueType,_that.description);case _:
@@ -218,13 +218,13 @@ return $default(_that.id,_that.name,_that.venueType,_that.description);case _:
 @JsonSerializable()
 
 class _VenueSearchResponse implements VenueSearchResponse {
-  const _VenueSearchResponse({required this.id, required this.name, required this.venueType, required this.description});
+  const _VenueSearchResponse({required this.id, this.name, this.venueType, this.description});
   factory _VenueSearchResponse.fromJson(Map<String, dynamic> json) => _$VenueSearchResponseFromJson(json);
 
 @override final  String id;
-@override final  String name;
-@override final  String venueType;
-@override final  String description;
+@override final  String? name;
+@override final  String? venueType;
+@override final  String? description;
 
 /// Create a copy of VenueSearchResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -261,7 +261,7 @@ abstract mixin class _$VenueSearchResponseCopyWith<$Res> implements $VenueSearch
   factory _$VenueSearchResponseCopyWith(_VenueSearchResponse value, $Res Function(_VenueSearchResponse) _then) = __$VenueSearchResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String venueType, String description
+ String id, String? name, String? venueType, String? description
 });
 
 
@@ -278,13 +278,13 @@ class __$VenueSearchResponseCopyWithImpl<$Res>
 
 /// Create a copy of VenueSearchResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? venueType = null,Object? description = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = freezed,Object? venueType = freezed,Object? description = freezed,}) {
   return _then(_VenueSearchResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,venueType: null == venueType ? _self.venueType : venueType // ignore: cast_nullable_to_non_nullable
-as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
-as String,
+as String,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String?,venueType: freezed == venueType ? _self.venueType : venueType // ignore: cast_nullable_to_non_nullable
+as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

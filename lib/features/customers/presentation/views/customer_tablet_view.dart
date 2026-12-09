@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_mdi_icons/flutter_mdi_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/domain/paged_response.dart';
 import '../../../../core/theme/theme_x.dart';
+import '../../../../core/utils/utils_helper.dart';
 import '../../../../core/widgets/side_nav.dart';
 import '../../../../core/widgets/top_bar.dart';
 import '../../domain/member_response.dart';
@@ -19,6 +22,9 @@ class CustomerTabletView extends ConsumerStatefulWidget {
 }
 
 class _CustomerTabletViewState extends ConsumerState<CustomerTabletView> {
+  TextEditingController _searchTermController = TextEditingController();
+  Timer? _debounce;
+
   bool isLoading = true;
   PagedResponse<MemberResponse> customers = PagedResponse(
     items: [],
@@ -37,28 +43,85 @@ class _CustomerTabletViewState extends ConsumerState<CustomerTabletView> {
     DataColumn(label: Text('')),
   ];
 
+  int _requestId = 0;
+
   @override
   void initState() {
     super.initState();
     _fetchCustomers();
   }
 
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _searchTermController.dispose();
+
+    super.dispose();
+  }
+
   Future<void> _fetchCustomers() async {
-    final repository = ref.watch(customerControllerProvider.notifier);
-    customers = await repository.getMembersForOrg(
-      page: pageNumber,
-      pageSize: 10,
-    );
+    if (!mounted) return;
+
+    final requestId = ++_requestId;
 
     setState(() {
-      isLoading = false; // Turn off loading when data arrives
+      isLoading = true;
     });
+
+    try {
+      final repository = ref.watch(customerControllerProvider.notifier);
+
+      final result = await repository.getMembersForOrg(
+        page: pageNumber,
+        pageSize: UtilsHelper.pageSize,
+        searchTerm: _searchTermController.text.trim(),
+      );
+
+      setState(() {
+        customers = result;
+        isLoading = false; // Turn off loading when data arrives
+      });
+    } catch (error) {
+      if (!mounted || requestId != _requestId) return;
+
+      setState(() {
+        isLoading = false;
+      });
+
+      rethrow;
+    }
   }
 
   Future<void> _refresh() async {
+    if (!mounted) return;
+
+    _debounce?.cancel();
+
     ref.invalidate(customerControllerProvider);
     ref.invalidate(customerDetailsProvider);
+
     await _fetchCustomers();
+  }
+
+  void _onSearchChanged(String value) {
+    _debounce?.cancel();
+
+    _debounce = Timer(UtilsHelper.debounceDuration, () {
+      if (!mounted) return;
+
+      pageNumber = 1;
+      _fetchCustomers();
+    });
+  }
+
+  void _clearSearch() {
+    _debounce?.cancel();
+
+    _searchTermController.clear();
+
+    pageNumber = 1;
+
+    _fetchCustomers();
   }
 
   @override
@@ -72,7 +135,7 @@ class _CustomerTabletViewState extends ConsumerState<CustomerTabletView> {
       drawer: Drawer(
         width: 240,
         backgroundColor: cs.surface,
-        child: SideNav(activePath: '/forms'),
+        child: SideNav(activePath: '/customers'),
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {
@@ -84,12 +147,37 @@ class _CustomerTabletViewState extends ConsumerState<CustomerTabletView> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _searchTermController,
+                        decoration: InputDecoration(
+                          labelText: 'Search members',
+                          hintText: 'Enter a name or email address',
+                          border: const OutlineInputBorder(),
+                          prefixIcon: const Icon(Icons.search),
+                          suffixIcon: _searchTermController.text.isNotEmpty
+                              ? IconButton(
+                                  tooltip: 'Clear search',
+                                  onPressed: _clearSearch,
+                                  icon: const Icon(Icons.close),
+                                )
+                              : null,
+                        ),
+                        onChanged: (value) {
+                          setState(() {});
+
+                          _onSearchChanged(value);
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 8),
                     Material(
                       elevation: 2,
                       borderRadius: BorderRadius.circular(50),
                       child: CircleAvatar(
                         backgroundColor: cs.primary,
                         child: IconButton(
+                          tooltip: 'Add customer',
                           onPressed: () async {
                             await AddCustomerDialog.show(context);
                             _refresh();
@@ -106,13 +194,14 @@ class _CustomerTabletViewState extends ConsumerState<CustomerTabletView> {
                       elevation: 2,
                       borderRadius: BorderRadius.circular(50),
                       child: CircleAvatar(
-                        backgroundColor: cs.tertiary,
+                        backgroundColor: cs.surfaceContainerHighest,
                         child: IconButton(
-                          onPressed: () {
-                            _refresh();
-                          },
-                          tooltip: 'Refresh',
-                          icon: Icon(Mdi.refresh, color: cs.onTertiary),
+                          tooltip: 'Refresh customers',
+                          onPressed: _refresh,
+                          icon: Icon(
+                            Mdi.refresh,
+                            color: cs.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ),

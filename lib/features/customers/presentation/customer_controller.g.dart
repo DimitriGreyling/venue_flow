@@ -34,7 +34,7 @@ final class CustomerControllerProvider
 }
 
 String _$customerControllerHash() =>
-    r'7be1bb6fbaa3f60618082f32c283d3bdb8de377c';
+    r'64a1f70fd88b4abf483f22f6f870be016e0159c8';
 
 abstract class _$CustomerController extends $AsyncNotifier<List<Customer>> {
   FutureOr<List<Customer>> build();

@@ -73,12 +73,48 @@ class VenueRepository {
       queryParameters: {'searchTerm': searchTerm},
     );
 
-    final list = (response.data as List<dynamic>);
-    return list
-        .map(
-          (item) => VenueSearchResponse.fromJson(item as Map<String, dynamic>),
-        )
-        .toList();
+    // Validate the API response.
+    if (response.data is! Map<String, dynamic>) {
+      throw const FormatException(
+        'Invalid API response: expected a JSON object.',
+      );
+    }
+
+    // Deserialize the generic API response.
+    final convertedResponse = ApiResponse<List<VenueSearchResponse>>.fromJson(
+      response.data as Map<String, dynamic>,
+          (json) {
+        if (json is! List<dynamic>) {
+          throw const FormatException(
+            'Invalid venues response: expected a list.',
+          );
+        }
+
+        return json.map((item) {
+          if (item is! Map<String, dynamic>) {
+            throw const FormatException('Invalid venue item response.');
+          }
+
+          return VenueSearchResponse.fromJson(item);
+        }).toList();
+      },
+    );
+
+    // Validate the API operation result.
+    if (!convertedResponse.success) {
+      throw Exception(convertedResponse.message ?? 'Could not load venues.');
+    }
+
+    // Ensure the response contains data.
+    final data = convertedResponse.data;
+
+    if (data == null) {
+      throw const FormatException(
+        'The API returned a successful response without venue data.',
+      );
+    }
+
+    return data;
   }
 
   ///
@@ -87,11 +123,16 @@ class VenueRepository {
   Future<PagedResponse<VenueIdResponse>> getVenuesForOrganization({
     int? page = 1,
     int? pageSize = 10,
+    String? searchTerm,
   }) async {
     try {
       final res = await _dio.get(
         '/venues/venues',
-        queryParameters: {'page': page, 'pageSize': pageSize},
+        queryParameters: {
+          'page': page,
+          'pageSize': pageSize,
+          'searchTerm': searchTerm,
+        },
       );
 
       if (res.data is! Map<String, dynamic>) {
@@ -139,8 +180,6 @@ class VenueRepository {
           'Successful response contains no venue data.',
         );
       }
-
-      debugPrint('========== VENUES SUCCESS ==========');
 
       return data;
     } catch (error, stackTrace) {
@@ -194,9 +233,7 @@ class VenueRepository {
 
       return data;
     } catch (ex, stacktrace) {
-      print('EXCEPTION::: ${ex}');
-      print('STACKTRACE::: ${stacktrace}');
-      throw new Exception('Could not load anything');
+      rethrow;
     }
   }
 

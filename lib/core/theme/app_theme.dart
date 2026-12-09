@@ -8,6 +8,8 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
   final Color warning;
   final Color info;
   final Color borderSubtle;
+  final Color disabled;
+  final Color disabledSurface;
 
   const AppSemanticColors({
     required this.textMain,
@@ -16,6 +18,8 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     required this.warning,
     required this.info,
     required this.borderSubtle,
+    required this.disabled,
+    required this.disabledSurface,
   });
 
   @override
@@ -26,6 +30,8 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     Color? warning,
     Color? info,
     Color? borderSubtle,
+    Color? disabled,
+    Color? disabledSurface,
   }) {
     return AppSemanticColors(
       textMain: textMain ?? this.textMain,
@@ -34,6 +40,8 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
       warning: warning ?? this.warning,
       info: info ?? this.info,
       borderSubtle: borderSubtle ?? this.borderSubtle,
+      disabled: disabled ?? this.disabled,
+      disabledSurface: disabledSurface ?? this.disabledSurface,
     );
   }
 
@@ -47,6 +55,8 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
       warning: Color.lerp(warning, other.warning, t)!,
       info: Color.lerp(info, other.info, t)!,
       borderSubtle: Color.lerp(borderSubtle, other.borderSubtle, t)!,
+      disabled: Color.lerp(textMain, other.textMain, t)!,
+      disabledSurface: Color.lerp(textMain, other.textMain, t)!,
     );
   }
 }
@@ -68,12 +78,13 @@ class AppTheme {
     0xFF312E81,
   ); // Low-Glow Deep Purple
   static const _tertiaryDark = Color(0xFFFBBF24); // Soft Amber Highlight
-  static const _backgroundDark        = Color(0xFF0B0D12);
-  static const _surfaceDark           = Color(0xFF0F121A);
-  static const _surfaceContainerLowDark   = Color(0xFF161A24); // Shimmer Highlight
-  static const _surfaceContainerDark      = Color(0xFF1D2230); // Shimmer Base Bone
-  static const _surfaceContainerHighDark  = Color(0xFF252B3D);
-
+  static const _backgroundDark = Color(0xFF0B0D12);
+  static const _surfaceDark = Color(0xFF0F121A);
+  static const _surfaceContainerLowDark = Color(
+    0xFF161A24,
+  ); // Shimmer Highlight
+  static const _surfaceContainerDark = Color(0xFF1D2230); // Shimmer Base Bone
+  static const _surfaceContainerHighDark = Color(0xFF252B3D);
 
   // Light Surfaces
   static const _backgroundLight = Color(0xFFF8F9FA);
@@ -109,6 +120,14 @@ class AppTheme {
   static const _warningDark = Color(0xFFFBBF24);
   static const _infoDark = Color(0xFF60A5FA);
   static const _borderSubtleDark = Color(0xFF374151);
+
+  // Semantic extras (Light)
+  static const _disabledLight = Color(0xFF9CA3AF);
+  static const _disabledSurfaceLight = Color(0xFFE5E7EB);
+
+  // Semantic extras (Dark)
+  static const _disabledDark = Color(0xFF6B7280);
+  static const _disabledSurfaceDark = Color(0xFF252B3D);
 
   static final ColorScheme _lightScheme = const ColorScheme(
     surfaceContainer: _surfaceContainerLight,
@@ -188,6 +207,8 @@ class AppTheme {
       warning: _warningLight,
       info: _infoLight,
       borderSubtle: _borderSubtleLight,
+      disabled: _disabledLight,
+      disabledSurface: _disabledSurfaceLight
     ),
   );
 
@@ -201,6 +222,8 @@ class AppTheme {
       warning: _warningDark,
       info: _infoDark,
       borderSubtle: _borderSubtleDark,
+        disabled: _disabledDark,
+        disabledSurface: _disabledSurfaceDark
     ),
   );
 
@@ -217,9 +240,10 @@ class AppTheme {
       extensions: [extension],
 
       dialogTheme: DialogThemeData(
-        surfaceTintColor: Colors.transparent, // Blocks the blue elevation tint overlay
+        surfaceTintColor: Colors.transparent,
+        // Blocks the blue elevation tint overlay
         backgroundColor: _primaryContainer,
-        elevation: 2// Forces your exact clean surface background
+        elevation: 2, // Forces your exact clean surface background
       ),
 
       appBarTheme: AppBarTheme(

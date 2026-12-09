@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_mdi_icons/flutter_mdi_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:venue_flow_app/core/utils/utils_helper.dart';
 import 'package:venue_flow_app/core/widgets/top_bar.dart';
 import 'package:venue_flow_app/features/venues/data/venues_controller.dart';
 import 'package:venue_flow_app/features/venues/domain/venue_id_response.dart';
@@ -19,6 +22,9 @@ class VenueTabletScreen extends ConsumerStatefulWidget {
 }
 
 class _VenueTabletScreenState extends ConsumerState<VenueTabletScreen> {
+  TextEditingController _searchTermController = TextEditingController();
+  Timer? _debounce;
+
   bool isLoading = true;
   PagedResponse<VenueIdResponse> venues = PagedResponse(
     items: [],
@@ -38,29 +44,88 @@ class _VenueTabletScreenState extends ConsumerState<VenueTabletScreen> {
     DataColumn(label: Text('')),
   ];
 
+  int _requestId = 0;
+
   @override
   void initState() {
     super.initState();
     _fetchVenues();
   }
 
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _searchTermController.dispose();
+
+    super.dispose();
+  }
+
   Future<void> _fetchVenues() async {
-    final repository = ref.watch(venuesControllerProvider.notifier);
-    venues = await repository.getVenuesForOrganization(
-      page: pageNumber,
-      pageSize: 10,
-    );
+    if (!mounted) return;
+
+    final requestId = ++_requestId;
 
     setState(() {
-      isLoading = false; // Turn off loading when data arrives
+      isLoading = true;
     });
+
+    try {
+      final repository = ref.read(venuesControllerProvider.notifier);
+
+      final result = await repository.getVenuesForOrganization(
+        page: pageNumber,
+        pageSize: UtilsHelper.pageSize,
+        searchTerm: _searchTermController.text.trim(),
+      );
+
+      // Ignore outdated requests.
+      if (!mounted || requestId != _requestId) return;
+
+      setState(() {
+        venues = result;
+        isLoading = false;
+      });
+    } catch (error) {
+      if (!mounted || requestId != _requestId) return;
+
+      setState(() {
+        isLoading = false;
+      });
+
+      rethrow;
+    }
   }
 
   Future<void> _refresh() async {
-    print('Triggered refresh');
+    if (!mounted) return;
+
+    _debounce?.cancel();
+
     ref.invalidate(venuesControllerProvider);
     ref.invalidate(venueDetailsProvider);
+
     await _fetchVenues();
+  }
+
+  void _onSearchChanged(String value) {
+    _debounce?.cancel();
+
+    _debounce = Timer(UtilsHelper.debounceDuration, () {
+      if (!mounted) return;
+
+      pageNumber = 1;
+      _fetchVenues();
+    });
+  }
+
+  void _clearSearch() {
+    _debounce?.cancel();
+
+    _searchTermController.clear();
+
+    pageNumber = 1;
+
+    _fetchVenues();
   }
 
   @override
@@ -88,6 +153,29 @@ class _VenueTabletScreenState extends ConsumerState<VenueTabletScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
+                        Expanded(
+                          child: TextFormField(
+                            controller: _searchTermController,
+                            decoration: InputDecoration(
+                              labelText: 'Search',
+                              border: const OutlineInputBorder(),
+                              hintText: 'Acme Corp',
+                              suffixIcon: _searchTermController.text.isNotEmpty
+                                  ? IconButton(
+                                      tooltip: 'Clear search',
+                                      onPressed: _clearSearch,
+                                      icon: const Icon(Icons.close),
+                                    )
+                                  : null,
+                            ),
+                            onChanged: (value) {
+                              setState(() {});
+
+                              _onSearchChanged(value);
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 8),
                         Material(
                           elevation: 2,
                           borderRadius: BorderRadius.circular(50),
@@ -98,7 +186,10 @@ class _VenueTabletScreenState extends ConsumerState<VenueTabletScreen> {
                                 await AddVenueDialog.show(context);
                                 _refresh();
                               },
-                              icon: Icon(Mdi.accountPlusOutline,color: cs.onPrimary,),
+                              icon: Icon(
+                                Mdi.accountPlusOutline,
+                                color: cs.onPrimary,
+                              ),
                             ),
                           ),
                         ),
@@ -107,13 +198,14 @@ class _VenueTabletScreenState extends ConsumerState<VenueTabletScreen> {
                           elevation: 2,
                           borderRadius: BorderRadius.circular(50),
                           child: CircleAvatar(
-                            backgroundColor: cs.tertiary,
+                            backgroundColor: cs.surfaceContainerHighest,
                             child: IconButton(
-                              onPressed: () {
-                                _refresh();
-                              },
-                              tooltip: 'Refresh',
-                              icon: Icon(Mdi.refresh,color: cs.onTertiary,),
+                              tooltip: 'Refresh customers',
+                              onPressed: _refresh,
+                              icon: Icon(
+                                Mdi.refresh,
+                                color: cs.onSurfaceVariant,
+                              ),
                             ),
                           ),
                         ),
