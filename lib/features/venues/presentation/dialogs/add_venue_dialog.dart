@@ -3,8 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:venue_flow_app/core/enums/venue_type.dart';
 import 'package:venue_flow_app/core/theme/app_theme.dart';
 import 'package:venue_flow_app/features/venues/domain/create_venue_request.dart';
-import 'package:venue_flow_app/features/venues/domain/update_venue_request.dart';
-import 'package:venue_flow_app/features/venues/domain/venue_response.dart';
 import '../../../../core/theme/theme_x.dart';
 import '../../data/venue_repository.dart';
 
