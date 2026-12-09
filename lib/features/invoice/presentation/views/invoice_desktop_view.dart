@@ -36,6 +36,7 @@ class _InvoiceDesktopViewState extends ConsumerState<InvoiceDesktopView> {
     DataColumn(label: Text('Email')),
     DataColumn(label: Text('Status')),
     DataColumn(label: Text('Date Sent')),
+    DataColumn(label: Text('Total Amount')),
     DataColumn(label: Text('')),
   ];
 

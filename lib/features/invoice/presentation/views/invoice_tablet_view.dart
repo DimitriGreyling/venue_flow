@@ -36,6 +36,7 @@ class _InvoiceTabletViewState extends ConsumerState<InvoiceTabletView> {
     DataColumn(label: Text('Customer Email')),
     DataColumn(label: Text('Sent By')),
     DataColumn(label: Text('Date Sent')),
+    DataColumn(label: Text('Total Amount')),
     DataColumn(label: Text('')),
   ];
 

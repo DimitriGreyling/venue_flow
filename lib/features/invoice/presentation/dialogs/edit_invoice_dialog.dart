@@ -13,25 +13,31 @@ import '../../../../core/widgets/customer_auto_complete.dart';
 import '../../../customers/domain/customer.dart';
 import '../../../venues/domain/venue_search_response.dart';
 import '../../domain/add_invoice_request.dart';
+import '../../domain/invoice_detail_response.dart';
 
 ///
 /// Dialog popup to add a invoice to a organization
 ///
-class AddInvoiceDialog extends ConsumerStatefulWidget {
-  const AddInvoiceDialog({super.key});
+class EditInvoiceDialog extends ConsumerStatefulWidget {
+  const EditInvoiceDialog({super.key, required this.invoice});
 
-  static Future<bool?> show(BuildContext context) {
+  final InvoiceDetailResponse invoice;
+
+  static Future<bool?> show(
+    BuildContext context, {
+    required InvoiceDetailResponse invoice,
+  }) {
     return showDialog<bool>(
       context: context,
-      builder: (_) => const AddInvoiceDialog(),
+      builder: (_) => EditInvoiceDialog(invoice: invoice),
     );
   }
 
   @override
-  ConsumerState<AddInvoiceDialog> createState() => _AddInvoiceDialogState();
+  ConsumerState<EditInvoiceDialog> createState() => _EditInvoiceDialogState();
 }
 
-class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
+class _EditInvoiceDialogState extends ConsumerState<EditInvoiceDialog>
     with TickerProviderStateMixin {
   //form keys
   final _customerFormKey = GlobalKey<FormState>();
@@ -59,6 +65,8 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
   @override
   void initState() {
     super.initState();
+
+    // _invoiceDescriptionController.text= widget.invoice.description
 
     _tabController = TabController(length: 3, vsync: this);
   }
@@ -319,16 +327,16 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
                               : () => _save(cs: cs, sem: sem),
                           child: _isSaving
                               ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                            ),
-                          )
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
                               : Text(
-                            'Add',
-                            style: TextStyle(color: cs.primary),
-                          ),
+                                  'Add',
+                                  style: TextStyle(color: cs.primary),
+                                ),
                         ),
                       ],
                     ),
@@ -385,10 +393,7 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
                               icon: Icon(Mdi.accountOutline),
                               text: 'Customer',
                             ),
-                            Tab(
-                              icon: Icon(Mdi.storeOutline),
-                              text: 'Venue',
-                            ),
+                            Tab(icon: Icon(Mdi.storeOutline), text: 'Venue'),
                             Tab(
                               icon: Icon(Icons.contact_phone_outlined),
                               text: 'Invoice Details',
@@ -411,7 +416,8 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
                                 enabled: false,
                                 decoration: const InputDecoration(
                                   labelText: 'Search Customer',
-                                  hintText: 'Start typing to search for a customer',
+                                  hintText:
+                                      'Start typing to search for a customer',
                                   border: OutlineInputBorder(),
                                   prefixIcon: Icon(Icons.search),
                                 ),
@@ -426,9 +432,7 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
                                 decoration: BoxDecoration(
                                   color: cs.surfaceContainerLow,
                                   borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: cs.outlineVariant,
-                                  ),
+                                  border: Border.all(color: cs.outlineVariant),
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -528,16 +532,12 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
       children: [
         Text(
           label,
-          style: textTheme.labelMedium?.copyWith(
-            color: cs.onSurfaceVariant,
-          ),
+          style: textTheme.labelMedium?.copyWith(color: cs.onSurfaceVariant),
         ),
         const SizedBox(height: 4),
         Text(
           value,
-          style: textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w500,
-          ),
+          style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
         ),
       ],
     );

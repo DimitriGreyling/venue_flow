@@ -100,6 +100,9 @@ class _InvoiceDataTableState extends ConsumerState<InvoiceDataTable> {
                                     ),
                                   ),
                                   DataCell(
+                                    Text('R ${invoice.totalAmount.toString()}'),
+                                  ),
+                                  DataCell(
                                     Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
