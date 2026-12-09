@@ -264,72 +264,113 @@ class _EditVenueDialogState extends ConsumerState<AddVenueDialog>
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.sizeOf(context);
     final cs = Theme.of(context).colorScheme;
     final sem = context.semantic;
     final textTheme = Theme.of(context).textTheme;
 
-    final dialogWidth = screenSize.width > 800
-        ? screenSize.width * 0.6
-        : screenSize.width * 0.9;
-
     return Dialog(
       insetPadding: const EdgeInsets.all(16),
-      child: SizedBox(
-        width: dialogWidth,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: screenSize.height * 0.8),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 960,
+          maxHeight: screenSize.height * 0.85,
+        ),
+        child: SizedBox(
+          width: screenSize.width * 0.9,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Edit Venue', style: textTheme.headlineSmall),
+                // Dialog header.
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Add Venue',
+                        style: textTheme.headlineSmall,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Close',
+                      onPressed: _isSaving
+                          ? null
+                          : () => Navigator.of(context).pop(false),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 8),
+
+                Text(
+                  'Enter the details below to add a new venue to your organization.',
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: sem.textMuted,
+                  ),
+                ),
+
                 const SizedBox(height: 16),
 
+                // Form content.
                 Flexible(
                   child: SingleChildScrollView(
                     child: AnimatedSize(
                       duration: const Duration(milliseconds: 200),
                       curve: Curves.easeInOut,
                       alignment: Alignment.topCenter,
-                      child: selectedVenueDetailsView(cs: cs, sem: sem),
+                      child: selectedVenueDetailsView(
+                        cs: cs,
+                        sem: sem,
+                      ),
                     ),
                   ),
                 ),
 
                 const SizedBox(height: 16),
 
+                const Divider(height: 1),
+
+                const SizedBox(height: 16),
+
+                // Dialog actions.
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: cs.error,
-                        foregroundColor: cs.onError,
+                    SizedBox(
+                      width: 120,
+                      height: 44,
+                      child: OutlinedButton(
+                        onPressed: _isSaving
+                            ? null
+                            : () => Navigator.of(context).pop(false),
+                        child: const Text('Cancel'),
                       ),
-                      onPressed: _isSaving
-                          ? null
-                          : () => Navigator.of(context).pop(false),
-                      child: const Text('Cancel'),
                     ),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: cs.primary,
-                        foregroundColor: cs.onPrimary,
+
+                    const SizedBox(width: 12),
+
+                    SizedBox(
+                      width: 150,
+                      height: 44,
+                      child: FilledButton(
+                        onPressed: _isSaving
+                            ? null
+                            : () => _save(cs: cs, sem: sem),
+                        child: _isSaving
+                            ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                          ),
+                        )
+                            : const Text('Create Venue'),
                       ),
-                      onPressed: _isSaving
-                          ? null
-                          : () => _save(cs: cs, sem: sem),
-                      child: _isSaving
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Save'),
                     ),
                   ],
                 ),
@@ -579,7 +620,9 @@ class _EditVenueDialogState extends ConsumerState<AddVenueDialog>
               padding: EdgeInsets.all(10),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
-                children: [Text('Please enter the venue’s address details below')],
+                children: [
+                  Text('Please enter the venue’s address details below'),
+                ],
               ),
             ),
 
@@ -693,7 +736,9 @@ class _EditVenueDialogState extends ConsumerState<AddVenueDialog>
               padding: EdgeInsets.all(10),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
-                children: [Text('Please enter the venue’s capacity details below')],
+                children: [
+                  Text('Please enter the venue’s capacity details below'),
+                ],
               ),
             ),
             Row(
