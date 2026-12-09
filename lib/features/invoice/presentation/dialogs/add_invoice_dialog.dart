@@ -116,16 +116,16 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
       //   // );
       // }
 
-      // if (!mounted) return;
+      if (!mounted) return;
       //
-      // ScaffoldMessenger.of(context).showSnackBar(
-      //   SnackBar(
-      //     backgroundColor: sem.success,
-      //     content: Text('Invoice added successfully'),
-      //   ),
-      // );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: sem.success,
+          content: Text('Invoice added successfully'),
+        ),
+      );
       //
-      // Navigator.of(context).pop(true);
+      Navigator.of(context).pop(true);
     } catch (e) {
       setState(() {
         _isSaving = false;
