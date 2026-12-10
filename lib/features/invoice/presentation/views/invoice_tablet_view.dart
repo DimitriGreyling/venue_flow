@@ -61,6 +61,7 @@ class _InvoiceTabletViewState extends ConsumerState<InvoiceTabletView> {
   Future<void> _refresh() async {
     ref.invalidate(invoiceControllerProvider);
     ref.invalidate(invoiceDetailsProvider);
+
     await _fetchInvoices();
   }
 

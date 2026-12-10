@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -13,19 +12,20 @@ class CustomerAutoComplete extends ConsumerStatefulWidget {
     this.isDisabled = false,
     required this.onCustomerSelected,
     this.disableClearButton = false,
+    this.initialCustomerId,
   });
 
   final bool isDisabled;
   final bool disableClearButton;
   final ValueChanged<Customer?> onCustomerSelected;
+  final String? initialCustomerId;
 
   @override
   ConsumerState<CustomerAutoComplete> createState() =>
       _CustomerAutoCompleteState();
 }
 
-class _CustomerAutoCompleteState
-    extends ConsumerState<CustomerAutoComplete> {
+class _CustomerAutoCompleteState extends ConsumerState<CustomerAutoComplete> {
   Timer? _debounceTimer;
 
   final ValueNotifier<bool> _isLoading = ValueNotifier<bool>(false);
@@ -38,12 +38,56 @@ class _CustomerAutoCompleteState
 
   int _searchGeneration = 0;
 
+  Customer? _pendingInitialCustomer;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialCustomerId != null &&
+        widget.initialCustomerId!.isNotEmpty) {
+      _loadCustomerById(widget.initialCustomerId!);
+    }
+  }
+
   @override
   void dispose() {
     _cancelPendingSearch();
     _isLoading.dispose();
 
     super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant CustomerAutoComplete oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialCustomerId != oldWidget.initialCustomerId) {
+      if (widget.initialCustomerId != null &&
+          widget.initialCustomerId!.isNotEmpty) {
+        _loadCustomerById(widget.initialCustomerId!);
+      }
+    }
+  }
+
+  Future<void> _loadCustomerById(String customerId) async {
+    _cancelPendingSearch();
+    _isLoading.value = true;
+
+    try {
+      final repository = ref.read(customerRepositoryProvider);
+      final customer = await repository.getMemberDetailsById(customerId);
+
+      if (!mounted || customer == null) return;
+
+      _pendingInitialCustomer = customer;
+
+      _selectCustomer(customer);
+    } catch (e) {
+      debugPrint('Error loading customer by ID ($customerId): $e');
+    } finally {
+      if (mounted) {
+        _isLoading.value = false;
+      }
+    }
   }
 
   void _cancelPendingSearch() {
@@ -56,9 +100,7 @@ class _CustomerAutoCompleteState
     _pendingSearchCompleter = null;
 
     if (completer != null && !completer.isCompleted) {
-      completer.complete(
-        const Iterable<Customer>.empty(),
-      );
+      completer.complete(const Iterable<Customer>.empty());
     }
 
     _isLoading.value = false;
@@ -74,9 +116,7 @@ class _CustomerAutoCompleteState
       _hasSelectedCustomer = true;
     });
 
-    debugPrint(
-      'Selected: ${customer.fullName} ${customer.userId}',
-    );
+    debugPrint('Selected: ${customer.fullName} ${customer.userId}');
 
     widget.onCustomerSelected(customer);
   }
@@ -112,9 +152,7 @@ class _CustomerAutoCompleteState
     _cancelPendingSearch();
 
     if (query.isEmpty || widget.isDisabled || _hasSelectedCustomer) {
-      return Future.value(
-        const Iterable<Customer>.empty(),
-      );
+      return Future.value(const Iterable<Customer>.empty());
     }
 
     final generation = _searchGeneration;
@@ -125,36 +163,28 @@ class _CustomerAutoCompleteState
 
     _isLoading.value = true;
 
-    _debounceTimer = Timer(
-      const Duration(milliseconds: 500),
-          () async {
-        try {
-          final repository = ref.read(customerRepositoryProvider);
+    _debounceTimer = Timer(const Duration(milliseconds: 500), () async {
+      try {
+        final repository = ref.read(customerRepositoryProvider);
 
-          final customers = await repository.searchCustomers(
-            searchTerm: query,
-          );
+        final customers = await repository.searchCustomers(searchTerm: query);
 
-          if (generation == _searchGeneration &&
-              !completer.isCompleted) {
-            completer.complete(customers);
-          }
-        } catch (e) {
-          debugPrint('Customer search error: $e');
-
-          if (!completer.isCompleted) {
-            completer.complete(
-              const Iterable<Customer>.empty(),
-            );
-          }
-        } finally {
-          if (generation == _searchGeneration && mounted) {
-            _pendingSearchCompleter = null;
-            _isLoading.value = false;
-          }
+        if (generation == _searchGeneration && !completer.isCompleted) {
+          completer.complete(customers);
         }
-      },
-    );
+      } catch (e) {
+        debugPrint('Customer search error: $e');
+
+        if (!completer.isCompleted) {
+          completer.complete(const Iterable<Customer>.empty());
+        }
+      } finally {
+        if (generation == _searchGeneration && mounted) {
+          _pendingSearchCompleter = null;
+          _isLoading.value = false;
+        }
+      }
+    });
 
     return completer.future;
   }
@@ -167,130 +197,120 @@ class _CustomerAutoCompleteState
       displayStringForOption: (Customer customer) => customer.fullName,
 
       optionsBuilder: (TextEditingValue textEditingValue) {
-        return _searchCustomers(
-          textEditingValue.text.trim(),
-        );
+        return _searchCustomers(textEditingValue.text.trim());
       },
 
       onSelected: _selectCustomer,
 
-      fieldViewBuilder: (
-          context,
-          textEditingController,
-          focusNode,
-          onFieldSubmitted,
-          ) {
-        _autocompleteFocusNode = focusNode;
+      fieldViewBuilder:
+          (context, textEditingController, focusNode, onFieldSubmitted) {
+            _autocompleteFocusNode = focusNode;
 
-        return TextField(
-          controller: textEditingController,
-          focusNode: focusNode,
+            if (_pendingInitialCustomer != null) {
+              textEditingController.text = _pendingInitialCustomer!.fullName;
+              _pendingInitialCustomer = null;
+            }
 
-          // Lock the field after a customer has been selected.
-          readOnly: widget.isDisabled || _hasSelectedCustomer,
+            return TextField(
+              controller: textEditingController,
+              focusNode: focusNode,
 
-          decoration: InputDecoration(
-            labelText: _hasSelectedCustomer
-                ? 'Customer selected'
-                : 'Search Customer',
+              // Lock the field after a customer has been selected.
+              readOnly: widget.isDisabled || _hasSelectedCustomer,
 
-            hintText: _hasSelectedCustomer
-                ? 'Click the clear button to change customer'
-                : 'Start typing to search for a customer',
+              decoration: InputDecoration(
+                labelText: _hasSelectedCustomer
+                    ? 'Customer selected'
+                    : 'Search Customer',
 
-            border: const OutlineInputBorder(),
+                hintText: _hasSelectedCustomer
+                    ? 'Click the clear button to change customer'
+                    : 'Start typing to search for a customer',
 
-            filled: _hasSelectedCustomer,
-            fillColor: _hasSelectedCustomer
-                ? colorScheme.surfaceContainerHighest
-                : null,
+                border: const OutlineInputBorder(),
 
-            prefixIcon: Icon(
-              _hasSelectedCustomer
-                  ? Icons.person_outline
-                  : Icons.search,
-            ),
+                filled: _hasSelectedCustomer,
+                fillColor: _hasSelectedCustomer
+                    ? colorScheme.surfaceContainerHighest
+                    : null,
 
-            suffixIcon: ValueListenableBuilder<TextEditingValue>(
-              valueListenable: textEditingController,
-              builder: (context, value, _) {
-                return Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_hasSelectedCustomer)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 4),
-                        child: Tooltip(
-                          message:
-                          'Clear the selected customer to choose another',
-                          child: Icon(
-                            Icons.lock_outline,
-                            size: 18,
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
+                prefixIcon: Icon(
+                  _hasSelectedCustomer ? Icons.person_outline : Icons.search,
+                ),
 
-                    ValueListenableBuilder<bool>(
-                      valueListenable: _isLoading,
-                      builder: (context, isLoading, _) {
-                        if (!isLoading) {
-                          return const SizedBox.shrink();
-                        }
-
-                        return const Padding(
-                          padding: EdgeInsets.all(12),
-                          child: SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
+                suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: textEditingController,
+                  builder: (context, value, _) {
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (_hasSelectedCustomer)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 4),
+                            child: Tooltip(
+                              message:
+                                  'Clear the selected customer to choose another',
+                              child: Icon(
+                                Icons.lock_outline,
+                                size: 18,
+                                color: colorScheme.onSurfaceVariant,
+                              ),
                             ),
                           ),
-                        );
-                      },
-                    ),
 
-                    if (value.text.isNotEmpty)
-                      IconButton(
-                        tooltip: _hasSelectedCustomer
-                            ? 'Clear selection to choose another customer'
-                            : 'Clear customer',
-                        icon: const Icon(Icons.clear),
-                        onPressed: widget.disableClearButton
-                            ? null
-                            : () {
-                          _clearCustomer(
-                            controller: textEditingController,
-                            focusNode: focusNode,
-                          );
-                        },
-                      ),
-                  ],
-                );
-              },
-            ),
-          ),
+                        ValueListenableBuilder<bool>(
+                          valueListenable: _isLoading,
+                          builder: (context, isLoading, _) {
+                            if (!isLoading) {
+                              return const SizedBox.shrink();
+                            }
 
-          onSubmitted: (_) => onFieldSubmitted(),
-        );
-      },
+                            return const Padding(
+                              padding: EdgeInsets.all(12),
+                              child: SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
 
-      optionsViewBuilder: (
-          context,
-          onSelected,
-          options,
-          ) {
+                        if (value.text.isNotEmpty)
+                          IconButton(
+                            tooltip: _hasSelectedCustomer
+                                ? 'Clear selection to choose another customer'
+                                : 'Clear customer',
+                            icon: const Icon(Icons.clear),
+                            onPressed: widget.disableClearButton
+                                ? null
+                                : () {
+                                    _clearCustomer(
+                                      controller: textEditingController,
+                                      focusNode: focusNode,
+                                    );
+                                  },
+                          ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+
+              onSubmitted: (_) => onFieldSubmitted(),
+            );
+          },
+
+      optionsViewBuilder: (context, onSelected, options) {
         return Align(
           alignment: Alignment.topLeft,
           child: Material(
             elevation: 4,
             borderRadius: BorderRadius.circular(8),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxHeight: 250,
-                maxWidth: 400,
-              ),
+              constraints: const BoxConstraints(maxHeight: 250, maxWidth: 400),
               child: ListView.builder(
                 padding: EdgeInsets.zero,
                 shrinkWrap: true,
@@ -304,7 +324,10 @@ class _CustomerAutoCompleteState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(customer.fullName),
-                        Text(customer.email ?? '',style: TextStyle(fontSize: 10),)
+                        Text(
+                          customer.email ?? '',
+                          style: TextStyle(fontSize: 10),
+                        ),
                       ],
                     ),
                     onTap: () => onSelected(customer),

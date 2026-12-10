@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$InvoiceItem {
 
- String get id; double get price; int get quantity; double get totalAmount; String get invoiceId; String get description; String? get email;
+ String? get id; double? get price; int? get quantity; double? get totalAmount; String? get invoiceId; String? get description; String? get email;
 /// Create a copy of InvoiceItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -54,7 +54,7 @@ abstract mixin class $InvoiceItemCopyWith<$Res>  {
   factory $InvoiceItemCopyWith(InvoiceItem value, $Res Function(InvoiceItem) _then) = _$InvoiceItemCopyWithImpl;
 @useResult
 $Res call({
- String id, double price, int quantity, double totalAmount, String invoiceId, String description, String? email
+ String? id, double? price, int? quantity, double? totalAmount, String? invoiceId, String? description, String? email
 });
 
 
@@ -71,15 +71,15 @@ class _$InvoiceItemCopyWithImpl<$Res>
 
 /// Create a copy of InvoiceItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? price = null,Object? quantity = null,Object? totalAmount = null,Object? invoiceId = null,Object? description = null,Object? email = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? price = freezed,Object? quantity = freezed,Object? totalAmount = freezed,Object? invoiceId = freezed,Object? description = freezed,Object? email = freezed,}) {
   return _then(InvoiceItem(
-id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
-as double,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
-as int,totalAmount: null == totalAmount ? _self.totalAmount : totalAmount // ignore: cast_nullable_to_non_nullable
-as double,invoiceId: null == invoiceId ? _self.invoiceId : invoiceId // ignore: cast_nullable_to_non_nullable
-as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
-as String,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String?,price: freezed == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
+as double?,quantity: freezed == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
+as int?,totalAmount: freezed == totalAmount ? _self.totalAmount : totalAmount // ignore: cast_nullable_to_non_nullable
+as double?,invoiceId: freezed == invoiceId ? _self.invoiceId : invoiceId // ignore: cast_nullable_to_non_nullable
+as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -165,7 +165,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  double price,  int quantity,  double totalAmount,  String invoiceId,  String description,  String? email)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? id,  double? price,  int? quantity,  double? totalAmount,  String? invoiceId,  String? description,  String? email)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _InvoiceItem() when $default != null:
 return $default(_that.id,_that.price,_that.quantity,_that.totalAmount,_that.invoiceId,_that.description,_that.email);case _:
@@ -186,7 +186,7 @@ return $default(_that.id,_that.price,_that.quantity,_that.totalAmount,_that.invo
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  double price,  int quantity,  double totalAmount,  String invoiceId,  String description,  String? email)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? id,  double? price,  int? quantity,  double? totalAmount,  String? invoiceId,  String? description,  String? email)  $default,) {final _that = this;
 switch (_that) {
 case _InvoiceItem():
 return $default(_that.id,_that.price,_that.quantity,_that.totalAmount,_that.invoiceId,_that.description,_that.email);case _:
@@ -206,7 +206,7 @@ return $default(_that.id,_that.price,_that.quantity,_that.totalAmount,_that.invo
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  double price,  int quantity,  double totalAmount,  String invoiceId,  String description,  String? email)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? id,  double? price,  int? quantity,  double? totalAmount,  String? invoiceId,  String? description,  String? email)?  $default,) {final _that = this;
 switch (_that) {
 case _InvoiceItem() when $default != null:
 return $default(_that.id,_that.price,_that.quantity,_that.totalAmount,_that.invoiceId,_that.description,_that.email);case _:
@@ -221,15 +221,15 @@ return $default(_that.id,_that.price,_that.quantity,_that.totalAmount,_that.invo
 @JsonSerializable()
 
 class _InvoiceItem implements InvoiceItem {
-  const _InvoiceItem({required this.id, required this.price, required this.quantity, required this.totalAmount, required this.invoiceId, required this.description, this.email});
+  const _InvoiceItem({this.id, this.price, this.quantity, this.totalAmount, this.invoiceId, this.description, this.email});
   factory _InvoiceItem.fromJson(Map<String, dynamic> json) => _$InvoiceItemFromJson(json);
 
-@override final  String id;
-@override final  double price;
-@override final  int quantity;
-@override final  double totalAmount;
-@override final  String invoiceId;
-@override final  String description;
+@override final  String? id;
+@override final  double? price;
+@override final  int? quantity;
+@override final  double? totalAmount;
+@override final  String? invoiceId;
+@override final  String? description;
 @override final  String? email;
 
 /// Create a copy of InvoiceItem
@@ -267,7 +267,7 @@ abstract mixin class _$InvoiceItemCopyWith<$Res> implements $InvoiceItemCopyWith
   factory _$InvoiceItemCopyWith(_InvoiceItem value, $Res Function(_InvoiceItem) _then) = __$InvoiceItemCopyWithImpl;
 @override @useResult
 $Res call({
- String id, double price, int quantity, double totalAmount, String invoiceId, String description, String? email
+ String? id, double? price, int? quantity, double? totalAmount, String? invoiceId, String? description, String? email
 });
 
 
@@ -284,15 +284,15 @@ class __$InvoiceItemCopyWithImpl<$Res>
 
 /// Create a copy of InvoiceItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? price = null,Object? quantity = null,Object? totalAmount = null,Object? invoiceId = null,Object? description = null,Object? email = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? price = freezed,Object? quantity = freezed,Object? totalAmount = freezed,Object? invoiceId = freezed,Object? description = freezed,Object? email = freezed,}) {
   return _then(_InvoiceItem(
-id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
-as double,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
-as int,totalAmount: null == totalAmount ? _self.totalAmount : totalAmount // ignore: cast_nullable_to_non_nullable
-as double,invoiceId: null == invoiceId ? _self.invoiceId : invoiceId // ignore: cast_nullable_to_non_nullable
-as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
-as String,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String?,price: freezed == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
+as double?,quantity: freezed == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
+as int?,totalAmount: freezed == totalAmount ? _self.totalAmount : totalAmount // ignore: cast_nullable_to_non_nullable
+as double?,invoiceId: freezed == invoiceId ? _self.invoiceId : invoiceId // ignore: cast_nullable_to_non_nullable
+as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

@@ -39,10 +39,12 @@ class InvoiceLineItemsEditor extends StatefulWidget {
     super.key,
     required this.onChanged,
     this.currencySymbol = 'R',
+    this.initialInvoices,
   });
 
   final ValueChanged<List<InvoiceItem>> onChanged;
   final String currencySymbol;
+  final List<InvoiceItem>? initialInvoices;
 
   @override
   State<InvoiceLineItemsEditor> createState() => _InvoiceLineItemsEditorState();
@@ -54,7 +56,20 @@ class _InvoiceLineItemsEditorState extends State<InvoiceLineItemsEditor> {
   @override
   void initState() {
     super.initState();
-    _addItem(notify: false);
+    if (widget.initialInvoices != null && widget.initialInvoices!.isNotEmpty) {
+      widget.initialInvoices!.forEach((invItem) => _addInvItem(invItem));
+    } else {
+      _addItem(notify: false);
+    }
+  }
+
+  void _addInvItem(InvoiceItem item) {
+    _InvoiceLineItemControllers invItem = _InvoiceLineItemControllers();
+    invItem.description.text = item.description ?? '';
+    invItem.quantity.text = item.quantity.toString();
+    invItem.unitPrice.text = item.price.toString();
+
+    _items.add(invItem);
   }
 
   void _addItem({bool notify = true}) {
