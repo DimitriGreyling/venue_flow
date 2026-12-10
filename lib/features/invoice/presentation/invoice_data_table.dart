@@ -7,6 +7,8 @@ import 'package:venue_flow_app/core/utils/utils_helper.dart';
 import 'package:venue_flow_app/features/invoice/data/invoice_controller.dart';
 import 'package:venue_flow_app/features/invoice/domain/invoice_detail_response.dart';
 import 'package:venue_flow_app/features/invoice/domain/list_invoice_response.dart';
+import 'package:venue_flow_app/features/invoice/presentation/dialogs/delete_invoice_dialog.dart';
+import 'package:venue_flow_app/features/invoice/presentation/dialogs/edit_invoice_dialog.dart';
 import '../../../core/domain/paged_response.dart';
 
 class InvoiceDataTable extends ConsumerStatefulWidget {
@@ -89,8 +91,30 @@ class _InvoiceDataTableState extends ConsumerState<InvoiceDataTable> {
                                 cellCount: widget.columns.length,
                                 buildCells: (invoice) => [
                                   DataCell(Text(invoice.invoiceNumber)),
-                                  DataCell(Text(invoice.customerEmail ?? '')),
-                                  DataCell(Text(invoice.sentBy ?? '')),
+                                  DataCell(
+                                    SizedBox(
+                                      width: 100,
+                                      child: Text(
+                                        invoice.customerEmail ?? '',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style:
+                                            const TextStyle(), // Keep your other styles here if needed
+                                      ),
+                                    ),
+                                  ),
+                                  DataCell(
+                                    SizedBox(
+                                      width: 100,
+                                      child: Text(
+                                        invoice.sentBy ?? '',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style:
+                                            const TextStyle(), // Keep your other styles here if needed
+                                      ),
+                                    ),
+                                  ),
                                   DataCell(
                                     Text(
                                       DateFormat(
@@ -99,20 +123,18 @@ class _InvoiceDataTableState extends ConsumerState<InvoiceDataTable> {
                                     ),
                                   ),
                                   DataCell(
+                                    Text('R ${invoice.totalAmount.toString()}'),
+                                  ),
+                                  DataCell(
                                     Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         IconButton(
                                           onPressed: () async {
-                                            // await EditCustomerDialog.show(
-                                            //   context,
-                                            //   customer: UpdateCustomer(
-                                            //     userId: invoice.userId,
-                                            //     firstName: invoice.firstName,
-                                            //     lastName: invoice.lastName,
-                                            //     email: invoice.email,
-                                            //   ),
-                                            // );
+                                            await EditInvoiceDialog.show(
+                                              context,
+                                              invoice: invoice,
+                                            );
 
                                             if (!mounted) return;
 
@@ -133,10 +155,10 @@ class _InvoiceDataTableState extends ConsumerState<InvoiceDataTable> {
                                         ),
                                         IconButton(
                                           onPressed: () async {
-                                            // await DeleteCustomerDialog.show(
-                                            //   context,
-                                            //   invoice,
-                                            // );
+                                            await DeleteInvoiceDialog.show(
+                                              context,
+                                              invoice,
+                                            );
 
                                             if (!mounted) return;
 

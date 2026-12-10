@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:venue_flow_app/core/theme/app_theme.dart';
-import 'package:venue_flow_app/features/customers/domain/register_customer.dart';
 import 'package:venue_flow_app/features/customers/presentation/customer_controller.dart';
 import '../../../../core/theme/theme_x.dart';
-import '../../../../core/widgets/customer_auto_complete.dart';
-import '../../domain/member_response.dart';
 import '../../domain/customer.dart';
-import '../../domain/link_customer_to_org.dart';
 
 ///
 /// Dialog popup for confirming to remove a customer from a organization
@@ -31,8 +27,6 @@ class DeleteCustomerDialog extends ConsumerStatefulWidget {
 
 class _DeleteCustomerDialogState extends ConsumerState<DeleteCustomerDialog> {
   bool _isSaving = false;
-
-  Customer? _selectedCustomer;
 
   @override
   void dispose() {

@@ -207,6 +207,35 @@ class InvoiceRepository {
 
     return data;
   }
+
+  ///
+  /// Remove invoice
+  ///
+  Future<String?> removeInvoice({required String invoiceId}) async {
+    final res = await _dio.delete('/invoices/$invoiceId');
+
+    final responseJson = res.data as Map<String, dynamic>;
+
+    // Deserialize the generic API response.
+    final convertedResponse = ApiResponse<String?>.fromJson(responseJson, (
+      json,
+    ) {
+      return json as String?;
+    });
+
+    // Validate the API operation result.
+    if (!convertedResponse.success) {
+      throw Exception(
+        convertedResponse.message ?? 'Could not load invoice details.',
+      );
+    }
+
+    // Ensure the response contains data.
+    final data = convertedResponse.data;
+
+    print('DATA FROM DELETE');
+    return data;
+  }
 }
 
 @riverpod

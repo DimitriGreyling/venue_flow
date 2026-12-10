@@ -27,6 +27,9 @@ _InvoiceDetailResponse _$InvoiceDetailResponseFromJson(
   email: json['email'] as String?,
   customerEmail: json['customerEmail'] as String?,
   sentBy: json['sentBy'] as String?,
+  items: (json['items'] as List<dynamic>?)
+      ?.map((e) => InvoiceItem.fromJson(e as Map<String, dynamic>))
+      .toList(),
 );
 
 Map<String, dynamic> _$InvoiceDetailResponseToJson(
@@ -48,4 +51,5 @@ Map<String, dynamic> _$InvoiceDetailResponseToJson(
   'email': instance.email,
   'customerEmail': instance.customerEmail,
   'sentBy': instance.sentBy,
+  'items': instance.items,
 };

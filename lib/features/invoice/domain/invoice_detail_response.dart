@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:venue_flow_app/features/invoice/domain/invoice_item.dart';
 
 part 'invoice_detail_response.freezed.dart';
 
@@ -23,6 +24,7 @@ abstract class InvoiceDetailResponse with _$InvoiceDetailResponse {
     String? email,
     String? customerEmail,
     String? sentBy,
+    List<InvoiceItem>? items,
   }) = _InvoiceDetailResponse;
 
   factory InvoiceDetailResponse.fromJson(Map<String, dynamic> json) =>

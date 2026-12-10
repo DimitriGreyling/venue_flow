@@ -13,12 +13,12 @@ part 'invoice_item.g.dart';
 @freezed
 abstract class InvoiceItem with _$InvoiceItem {
   const factory InvoiceItem({
-    required String id,
-    required double price,
-    required int quantity,
-    required double totalAmount,
-    required String invoiceId,
-    required String description,
+    String? id,
+    double? price,
+    int? quantity,
+    double? totalAmount,
+    String? invoiceId,
+    String? description,
     String? email,
   }) = _InvoiceItem;
 

@@ -36,6 +36,7 @@ class _InvoiceTabletViewState extends ConsumerState<InvoiceTabletView> {
     DataColumn(label: Text('Customer Email')),
     DataColumn(label: Text('Sent By')),
     DataColumn(label: Text('Date Sent')),
+    DataColumn(label: Text('Total Amount')),
     DataColumn(label: Text('')),
   ];
 
@@ -58,9 +59,9 @@ class _InvoiceTabletViewState extends ConsumerState<InvoiceTabletView> {
   }
 
   Future<void> _refresh() async {
-    print('Triggered refresh');
     ref.invalidate(invoiceControllerProvider);
     ref.invalidate(invoiceDetailsProvider);
+
     await _fetchInvoices();
   }
 

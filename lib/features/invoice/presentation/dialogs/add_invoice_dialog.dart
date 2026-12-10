@@ -283,52 +283,90 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
                     ),
 
                     const SizedBox(height: 16),
+                    // Row(
+                    //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    //   children: [
+                    //     ElevatedButton(
+                    //       style: ElevatedButton.styleFrom(
+                    //         backgroundColor: Colors.transparent,
+                    //         // Removes solid background
+                    //         shadowColor: Colors.transparent,
+                    //         // Removes shadow elevation
+                    //         side: BorderSide(color: cs.error, width: 1.5),
+                    //         // Adds outline
+                    //         foregroundColor: cs.onError, // Text colour
+                    //       ),
+                    //       onPressed: _isSaving
+                    //           ? null
+                    //           : () => Navigator.of(context).pop(false),
+                    //       child: Text(
+                    //         'Cancel',
+                    //         style: TextStyle(color: cs.error),
+                    //       ),
+                    //     ),
+                    //     ElevatedButton(
+                    //       style: ElevatedButton.styleFrom(
+                    //         backgroundColor: Colors.transparent,
+                    //         // Removes solid background
+                    //         shadowColor: Colors.transparent,
+                    //         // Removes shadow elevation
+                    //         side: BorderSide(color: cs.primary, width: 1.5),
+                    //         // Adds outline
+                    //         foregroundColor: cs.onPrimary, // Text colour
+                    //       ),
+                    //       onPressed: _isSaving
+                    //           ? null
+                    //           : () => _save(cs: cs, sem: sem),
+                    //       child: _isSaving
+                    //           ? const SizedBox(
+                    //               width: 16,
+                    //               height: 16,
+                    //               child: CircularProgressIndicator(
+                    //                 strokeWidth: 2,
+                    //               ),
+                    //             )
+                    //           : Text(
+                    //               'Add',
+                    //               style: TextStyle(color: cs.primary),
+                    //             ),
+                    //     ),
+                    //   ],
+                    // ),
+
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            // Removes solid background
-                            shadowColor: Colors.transparent,
-                            // Removes shadow elevation
-                            side: BorderSide(color: cs.error, width: 1.5),
-                            // Adds outline
-                            foregroundColor: cs.onError, // Text colour
+                        // Cancel
+                        OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(120, 44),
                           ),
                           onPressed: _isSaving
                               ? null
                               : () => Navigator.of(context).pop(false),
-                          child: Text(
-                            'Cancel',
-                            style: TextStyle(color: cs.error),
-                          ),
+                          child: const Text('Cancel'),
                         ),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            // Removes solid background
-                            shadowColor: Colors.transparent,
-                            // Removes shadow elevation
-                            side: BorderSide(color: cs.primary, width: 1.5),
-                            // Adds outline
-                            foregroundColor: cs.onPrimary, // Text colour
+
+                        const SizedBox(width: 12),
+
+                        FilledButton(
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(120, 44),
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
                           ),
                           onPressed: _isSaving
                               ? null
                               : () => _save(cs: cs, sem: sem),
                           child: _isSaving
-                              ? const SizedBox(
-                                  width: 16,
-                                  height: 16,
+                              ? SizedBox(
+                                  width: 18,
+                                  height: 18,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
+                                    color: cs.onPrimary,
                                   ),
                                 )
-                              : Text(
-                                  'Add',
-                                  style: TextStyle(color: cs.primary),
-                                ),
+                              : const Text('Add'),
                         ),
                       ],
                     ),
@@ -385,10 +423,7 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
                               icon: Icon(Mdi.accountOutline),
                               text: 'Customer',
                             ),
-                            Tab(
-                              icon: Icon(Mdi.storeOutline),
-                              text: 'Venue',
-                            ),
+                            Tab(icon: Icon(Mdi.storeOutline), text: 'Venue'),
                             Tab(
                               icon: Icon(Icons.contact_phone_outlined),
                               text: 'Invoice Details',
@@ -411,7 +446,8 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
                                 enabled: false,
                                 decoration: const InputDecoration(
                                   labelText: 'Search Customer',
-                                  hintText: 'Start typing to search for a customer',
+                                  hintText:
+                                      'Start typing to search for a customer',
                                   border: OutlineInputBorder(),
                                   prefixIcon: Icon(Icons.search),
                                 ),
@@ -426,9 +462,7 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
                                 decoration: BoxDecoration(
                                   color: cs.surfaceContainerLow,
                                   borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: cs.outlineVariant,
-                                  ),
+                                  border: Border.all(color: cs.outlineVariant),
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -528,16 +562,12 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
       children: [
         Text(
           label,
-          style: textTheme.labelMedium?.copyWith(
-            color: cs.onSurfaceVariant,
-          ),
+          style: textTheme.labelMedium?.copyWith(color: cs.onSurfaceVariant),
         ),
         const SizedBox(height: 4),
         Text(
           value,
-          style: textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w500,
-          ),
+          style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
         ),
       ],
     );
