@@ -7,6 +7,7 @@ import '../domain/add_invoice_request.dart';
 import '../domain/invoice_detail_response.dart';
 import '../domain/invoice_number_reservation_response.dart';
 import '../domain/list_invoice_response.dart';
+import '../domain/update_invoice_request.dart';
 import 'invoice_repository.dart';
 
 part 'invoice_controller.g.dart';
@@ -56,6 +57,20 @@ class InvoiceController extends _$InvoiceController {
     return await repo.createInvoice(
       addInvoiceRequest: addInvoiceRequest,
       reservationId: reservationId,
+    );
+  }
+
+  ///
+  /// Update invoice
+  ///
+  Future<InvoiceDetailResponse> updateInvoice({
+    required String invoiceId,
+    required UpdateInvoiceRequest request,
+  }) async {
+    final repo = ref.watch(invoiceRepositoryProvider);
+    return await repo.updateInvoice(
+      invoiceId: invoiceId,
+      request: request,
     );
   }
 

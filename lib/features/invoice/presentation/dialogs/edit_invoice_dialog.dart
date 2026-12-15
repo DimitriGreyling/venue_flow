@@ -1,18 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_mdi_icons/flutter_mdi_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:skeletonizer/skeletonizer.dart';
 import 'package:venue_flow_app/core/theme/app_theme.dart';
 import 'package:venue_flow_app/core/widgets/venue_auto_complete.dart';
 import 'package:venue_flow_app/features/invoice/data/invoice_controller.dart';
 import 'package:venue_flow_app/features/invoice/domain/invoice_item.dart';
-import 'package:venue_flow_app/features/invoice/domain/invoice_number_reservation_response.dart';
+import 'package:venue_flow_app/features/invoice/domain/update_invoice_request.dart';
 import 'package:venue_flow_app/features/invoice/presentation/widgets/invoice_line_items_editor.dart';
 import '../../../../core/theme/theme_x.dart' show ThemeX;
 import '../../../../core/widgets/customer_auto_complete.dart';
 import '../../../customers/domain/customer.dart';
 import '../../../venues/domain/venue_search_response.dart';
-import '../../domain/add_invoice_request.dart';
 import '../../domain/invoice_detail_response.dart';
 
 ///
@@ -57,7 +55,6 @@ class _EditInvoiceDialogState extends ConsumerState<EditInvoiceDialog>
 
   //Invoice line items array
   List<InvoiceItem> _invoiceItems = [];
-  InvoiceNumberReservationResponse? _invoiceNumber;
 
   //Text Controllers
   final _invoiceDescriptionController = TextEditingController();
@@ -85,8 +82,7 @@ class _EditInvoiceDialogState extends ConsumerState<EditInvoiceDialog>
     required AppSemanticColors sem,
   }) async {
     try {
-      // final repo = ref.watch(invoiceControllerProvider.notifier);
-
+      print('Is saving $_isSaving');
       if (_isSaving) return;
 
       setState(() {
@@ -106,18 +102,23 @@ class _EditInvoiceDialogState extends ConsumerState<EditInvoiceDialog>
 
       final repo = ref.watch(invoiceControllerProvider.notifier);
 
-      final result = await repo.createInvoice(
-        addInvoiceRequest: AddInvoiceRequest(
-          customerId: _selectedCustomer?.userId ?? '',
-          venueId: _selectedVenue?.id ?? '',
-          invoiceDate: DateTime.now().toUtc(),
-          invoiceNumber: _invoiceNumber?.invoiceNumber ?? '',
-          totalAmount: 0,
-          isDeleted: false,
-          email: _selectedCustomer?.email ?? '',
-          notes: 'Notes',
+      await repo.updateInvoice(
+        request: UpdateInvoiceRequest(
+          id: widget.invoice.id,
+          invoiceNumber: widget.invoice.invoiceNumber,
+          invoiceDate: widget.invoice.invoiceDate,
+          totalAmount: widget.invoice.totalAmount,
+          venueId: widget.invoice.venueId,
+          customerId: widget.invoice.customerId,
+          notes: widget.invoice.notes ?? '',
+          createdAt: widget.invoice.createdAt,
+          updatedAt: DateTime.now(),
+          isDeleted: widget.invoice.isDeleted,
+          createdByUserId: widget.invoice.createdByUserId,
+          updatedByUserId: widget.invoice.updatedByUserId,
+          invoiceStatus: widget.invoice.invoiceStatus ?? '',
         ),
-        reservationId: _invoiceNumber?.reservationId ?? '',
+        invoiceId: widget.invoice.id,
       );
 
       if (!mounted) return;
@@ -125,7 +126,7 @@ class _EditInvoiceDialogState extends ConsumerState<EditInvoiceDialog>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: sem.success,
-          content: Text('Invoice added successfully'),
+          content: Text('Invoice updated successfully'),
         ),
       );
 
@@ -233,7 +234,6 @@ class _EditInvoiceDialogState extends ConsumerState<EditInvoiceDialog>
     final dialogWidth = screenSize.width > 800
         ? screenSize.width * 0.6
         : screenSize.width * 0.9;
-    // final loadingInvNumber = ref.watch(invoiceNumberProvider);
 
     return Dialog(
       insetPadding: const EdgeInsets.all(16),
@@ -285,47 +285,6 @@ class _EditInvoiceDialogState extends ConsumerState<EditInvoiceDialog>
                 ),
 
                 const SizedBox(height: 16),
-                // Row(
-                //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                //   children: [
-                //     ElevatedButton(
-                //       style: ElevatedButton.styleFrom(
-                //         backgroundColor: Colors.transparent,
-                //         // Removes solid background
-                //         shadowColor: Colors.transparent,
-                //         // Removes shadow elevation
-                //         side: BorderSide(color: cs.error, width: 1.5),
-                //         // Adds outline
-                //         foregroundColor: cs.onError, // Text colour
-                //       ),
-                //       onPressed: _isSaving
-                //           ? null
-                //           : () => Navigator.of(context).pop(false),
-                //       child: Text('Cancel', style: TextStyle(color: cs.error)),
-                //     ),
-                //     ElevatedButton(
-                //       style: ElevatedButton.styleFrom(
-                //         backgroundColor: Colors.transparent,
-                //         // Removes solid background
-                //         shadowColor: Colors.transparent,
-                //         // Removes shadow elevation
-                //         side: BorderSide(color: cs.primary, width: 1.5),
-                //         // Adds outline
-                //         foregroundColor: cs.onPrimary, // Text colour
-                //       ),
-                //       onPressed: _isSaving
-                //           ? null
-                //           : () => _save(cs: cs, sem: sem),
-                //       child: _isSaving
-                //           ? const SizedBox(
-                //               width: 16,
-                //               height: 16,
-                //               child: CircularProgressIndicator(strokeWidth: 2),
-                //             )
-                //           : Text('Add', style: TextStyle(color: cs.primary)),
-                //     ),
-                //   ],
-                // ),
 
                 // Actions
                 Row(
@@ -367,303 +326,9 @@ class _EditInvoiceDialogState extends ConsumerState<EditInvoiceDialog>
                 ),
               ],
             ),
-
-            // loadingInvNumber.when(
-            //   data: (invoiceData) {
-            //
-            //     return Column(
-            //       mainAxisSize: MainAxisSize.min,
-            //       crossAxisAlignment: CrossAxisAlignment.start,
-            //       children: [
-            //         // Dialog header.
-            //         Row(
-            //           children: [
-            //             Expanded(
-            //               child: Text(
-            //                 'Create Invoice',
-            //                 style: textTheme.headlineSmall,
-            //               ),
-            //             ),
-            //             IconButton(
-            //               tooltip: 'Close',
-            //               onPressed: _isSaving
-            //                   ? null
-            //                   : () => Navigator.of(context).pop(false),
-            //               icon: const Icon(Icons.close),
-            //             ),
-            //           ],
-            //         ),
-            //         const SizedBox(height: 8),
-            //
-            //         Text(
-            //           widget.invoice.invoiceNumber,
-            //           style: textTheme.bodyMedium?.copyWith(
-            //             color: sem.textMuted,
-            //           ),
-            //         ),
-            //         const SizedBox(height: 16),
-            //
-            //         Flexible(
-            //           child: SingleChildScrollView(
-            //             child: AnimatedSize(
-            //               duration: const Duration(milliseconds: 200),
-            //               curve: Curves.easeInOut,
-            //               alignment: Alignment.topCenter,
-            //               child: tabView(cs: cs, sem: sem),
-            //             ),
-            //           ),
-            //         ),
-            //
-            //         const SizedBox(height: 16),
-            //         Row(
-            //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            //           children: [
-            //             ElevatedButton(
-            //               style: ElevatedButton.styleFrom(
-            //                 backgroundColor: Colors.transparent,
-            //                 // Removes solid background
-            //                 shadowColor: Colors.transparent,
-            //                 // Removes shadow elevation
-            //                 side: BorderSide(color: cs.error, width: 1.5),
-            //                 // Adds outline
-            //                 foregroundColor: cs.onError, // Text colour
-            //               ),
-            //               onPressed: _isSaving
-            //                   ? null
-            //                   : () => Navigator.of(context).pop(false),
-            //               child: Text(
-            //                 'Cancel',
-            //                 style: TextStyle(color: cs.error),
-            //               ),
-            //             ),
-            //             ElevatedButton(
-            //               style: ElevatedButton.styleFrom(
-            //                 backgroundColor: Colors.transparent,
-            //                 // Removes solid background
-            //                 shadowColor: Colors.transparent,
-            //                 // Removes shadow elevation
-            //                 side: BorderSide(color: cs.primary, width: 1.5),
-            //                 // Adds outline
-            //                 foregroundColor: cs.onPrimary, // Text colour
-            //               ),
-            //               onPressed: _isSaving
-            //                   ? null
-            //                   : () => _save(cs: cs, sem: sem),
-            //               child: _isSaving
-            //                   ? const SizedBox(
-            //                       width: 16,
-            //                       height: 16,
-            //                       child: CircularProgressIndicator(
-            //                         strokeWidth: 2,
-            //                       ),
-            //                     )
-            //                   : Text(
-            //                       'Add',
-            //                       style: TextStyle(color: cs.primary),
-            //                     ),
-            //             ),
-            //           ],
-            //         ),
-            //       ],
-            //     );
-            //   },
-            //   error: (error, stack) {
-            //     return Text('Error: $error');
-            //   },
-            //   loading: () {
-            //     return Skeletonizer(
-            //       enabled: true,
-            //       effect: ShimmerEffect(
-            //         baseColor: cs.surfaceContainerLow,
-            //         highlightColor: cs.surface,
-            //       ),
-            //       child: Column(
-            //         mainAxisSize: MainAxisSize.min,
-            //         crossAxisAlignment: CrossAxisAlignment.start,
-            //         children: [
-            //           // Dialog header
-            //           Row(
-            //             children: [
-            //               Expanded(
-            //                 child: Text(
-            //                   'Create Invoice',
-            //                   style: textTheme.headlineSmall,
-            //                 ),
-            //               ),
-            //               const Icon(Icons.close),
-            //             ],
-            //           ),
-            //
-            //           const SizedBox(height: 8),
-            //
-            //           // Invoice number
-            //           Text(
-            //             'INV-000000',
-            //             style: textTheme.bodyMedium?.copyWith(
-            //               color: sem.textMuted,
-            //             ),
-            //           ),
-            //
-            //           const SizedBox(height: 16),
-            //
-            //           // Actual dialog tabs
-            //           IgnorePointer(
-            //             child: TabBar(
-            //               controller: _tabController,
-            //               tabAlignment: TabAlignment.start,
-            //               isScrollable: true,
-            //               tabs: const [
-            //                 Tab(
-            //                   icon: Icon(Mdi.accountOutline),
-            //                   text: 'Customer',
-            //                 ),
-            //                 Tab(icon: Icon(Mdi.storeOutline), text: 'Venue'),
-            //                 Tab(
-            //                   icon: Icon(Icons.contact_phone_outlined),
-            //                   text: 'Invoice Details',
-            //                 ),
-            //               ],
-            //             ),
-            //           ),
-            //
-            //           const SizedBox(height: 24),
-            //
-            //           // Customer tab content
-            //           SizedBox(
-            //             height: MediaQuery.sizeOf(context).height * 0.5,
-            //             child: SingleChildScrollView(
-            //               child: Column(
-            //                 crossAxisAlignment: CrossAxisAlignment.start,
-            //                 children: [
-            //                   // Customer autocomplete
-            //                   TextFormField(
-            //                     enabled: false,
-            //                     decoration: const InputDecoration(
-            //                       labelText: 'Search Customer',
-            //                       hintText:
-            //                           'Start typing to search for a customer',
-            //                       border: OutlineInputBorder(),
-            //                       prefixIcon: Icon(Icons.search),
-            //                     ),
-            //                   ),
-            //
-            //                   const SizedBox(height: 20),
-            //
-            //                   // Selected customer card
-            //                   Container(
-            //                     width: double.infinity,
-            //                     padding: const EdgeInsets.all(16),
-            //                     decoration: BoxDecoration(
-            //                       color: cs.surfaceContainerLow,
-            //                       borderRadius: BorderRadius.circular(12),
-            //                       border: Border.all(color: cs.outlineVariant),
-            //                     ),
-            //                     child: Column(
-            //                       crossAxisAlignment: CrossAxisAlignment.start,
-            //                       children: [
-            //                         Row(
-            //                           children: [
-            //                             Icon(
-            //                               Mdi.accountOutline,
-            //                               size: 20,
-            //                               color: cs.primary,
-            //                             ),
-            //                             const SizedBox(width: 8),
-            //                             Text(
-            //                               'Selected Customer',
-            //                               style: textTheme.titleSmall?.copyWith(
-            //                                 fontWeight: FontWeight.w600,
-            //                               ),
-            //                             ),
-            //                             const Spacer(),
-            //                             const Icon(Icons.check_circle_outline),
-            //                           ],
-            //                         ),
-            //
-            //                         const SizedBox(height: 16),
-            //
-            //                         _buildSkeletonDetail(
-            //                           label: 'Customer name',
-            //                           value: 'Customer full name',
-            //                           cs: cs,
-            //                           textTheme: textTheme,
-            //                         ),
-            //
-            //                         const SizedBox(height: 12),
-            //
-            //                         _buildSkeletonDetail(
-            //                           label: 'Email address',
-            //                           value: 'customer@example.com',
-            //                           cs: cs,
-            //                           textTheme: textTheme,
-            //                         ),
-            //                       ],
-            //                     ),
-            //                   ),
-            //                 ],
-            //               ),
-            //             ),
-            //           ),
-            //
-            //           const SizedBox(height: 16),
-            //
-            //           // Actual dialog footer
-            //           Row(
-            //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            //             children: [
-            //               ElevatedButton(
-            //                 style: ElevatedButton.styleFrom(
-            //                   backgroundColor: Colors.transparent,
-            //                   shadowColor: Colors.transparent,
-            //                   side: BorderSide(color: cs.error, width: 1.5),
-            //                   foregroundColor: cs.error,
-            //                 ),
-            //                 onPressed: null,
-            //                 child: const Text('Cancel'),
-            //               ),
-            //
-            //               ElevatedButton(
-            //                 style: ElevatedButton.styleFrom(
-            //                   backgroundColor: Colors.transparent,
-            //                   shadowColor: Colors.transparent,
-            //                   side: BorderSide(color: cs.primary, width: 1.5),
-            //                   foregroundColor: cs.primary,
-            //                 ),
-            //                 onPressed: null,
-            //                 child: const Text('Add'),
-            //               ),
-            //             ],
-            //           ),
-            //         ],
-            //       ),
-            //     );
-            //   },
-            // ),
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildSkeletonDetail({
-    required String label,
-    required String value,
-    required ColorScheme cs,
-    required TextTheme textTheme,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: textTheme.labelMedium?.copyWith(color: cs.onSurfaceVariant),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
-        ),
-      ],
     );
   }
 

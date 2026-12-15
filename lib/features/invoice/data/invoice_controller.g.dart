@@ -34,7 +34,7 @@ final class InvoiceControllerProvider
   InvoiceController create() => InvoiceController();
 }
 
-String _$invoiceControllerHash() => r'b4eea3c955d8a970cbc204abdbeaaaa16d82ceb9';
+String _$invoiceControllerHash() => r'9696b9b414efacae03134ab21198aabe9ce8300a';
 
 abstract class _$InvoiceController
     extends $AsyncNotifier<List<InvoiceDetailResponse>> {

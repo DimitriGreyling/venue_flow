@@ -6,6 +6,7 @@ import 'package:venue_flow_app/features/invoice/domain/add_invoice_request.dart'
 import 'package:venue_flow_app/features/invoice/domain/invoice_detail_response.dart';
 import 'package:venue_flow_app/features/invoice/domain/invoice_number_reservation_response.dart';
 import 'package:venue_flow_app/features/invoice/domain/list_invoice_response.dart';
+import 'package:venue_flow_app/features/invoice/domain/update_invoice_request.dart';
 import '../../../core/domain/api_response.dart';
 import '../../../core/network/dio_client.dart';
 
@@ -193,6 +194,48 @@ class InvoiceRepository {
     if (!convertedResponse.success) {
       throw Exception(
         convertedResponse.message ?? 'Could not load invoice details.',
+      );
+    }
+
+    // Ensure the response contains data.
+    final data = convertedResponse.data;
+
+    if (data == null) {
+      throw const FormatException(
+        'The API returned a successful invoice details.',
+      );
+    }
+
+    return data;
+  }
+
+  ///
+  /// Update invoice
+  ///
+  Future<InvoiceDetailResponse> updateInvoice({
+    required String invoiceId,
+    required UpdateInvoiceRequest request,
+  }) async {
+    final res = await _dio.put('/invoices/$invoiceId', data: request.toJson());
+
+    final responseJson = res.data as Map<String, dynamic>;
+
+    // Deserialize the generic API response.
+    final convertedResponse = ApiResponse<InvoiceDetailResponse>.fromJson(
+      responseJson,
+      (json) {
+        if (json is! Map<String, dynamic>) {
+          throw const FormatException('Invalid invoice details response.');
+        }
+
+        return InvoiceDetailResponse.fromJson(json);
+      },
+    );
+
+    // Validate the API operation result.
+    if (!convertedResponse.success) {
+      throw Exception(
+        convertedResponse.message ?? 'Could not update invoice details.',
       );
     }
 
