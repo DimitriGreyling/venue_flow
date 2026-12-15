@@ -233,7 +233,6 @@ class InvoiceRepository {
     // Ensure the response contains data.
     final data = convertedResponse.data;
 
-    print('DATA FROM DELETE');
     return data;
   }
 }

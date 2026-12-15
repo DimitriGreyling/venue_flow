@@ -283,55 +283,6 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
                     ),
 
                     const SizedBox(height: 16),
-                    // Row(
-                    //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    //   children: [
-                    //     ElevatedButton(
-                    //       style: ElevatedButton.styleFrom(
-                    //         backgroundColor: Colors.transparent,
-                    //         // Removes solid background
-                    //         shadowColor: Colors.transparent,
-                    //         // Removes shadow elevation
-                    //         side: BorderSide(color: cs.error, width: 1.5),
-                    //         // Adds outline
-                    //         foregroundColor: cs.onError, // Text colour
-                    //       ),
-                    //       onPressed: _isSaving
-                    //           ? null
-                    //           : () => Navigator.of(context).pop(false),
-                    //       child: Text(
-                    //         'Cancel',
-                    //         style: TextStyle(color: cs.error),
-                    //       ),
-                    //     ),
-                    //     ElevatedButton(
-                    //       style: ElevatedButton.styleFrom(
-                    //         backgroundColor: Colors.transparent,
-                    //         // Removes solid background
-                    //         shadowColor: Colors.transparent,
-                    //         // Removes shadow elevation
-                    //         side: BorderSide(color: cs.primary, width: 1.5),
-                    //         // Adds outline
-                    //         foregroundColor: cs.onPrimary, // Text colour
-                    //       ),
-                    //       onPressed: _isSaving
-                    //           ? null
-                    //           : () => _save(cs: cs, sem: sem),
-                    //       child: _isSaving
-                    //           ? const SizedBox(
-                    //               width: 16,
-                    //               height: 16,
-                    //               child: CircularProgressIndicator(
-                    //                 strokeWidth: 2,
-                    //               ),
-                    //             )
-                    //           : Text(
-                    //               'Add',
-                    //               style: TextStyle(color: cs.primary),
-                    //             ),
-                    //     ),
-                    //   ],
-                    // ),
 
                     Row(
                       mainAxisAlignment: MainAxisAlignment.end,
@@ -513,30 +464,40 @@ class _AddInvoiceDialogState extends ConsumerState<AddInvoiceDialog>
 
                       const SizedBox(height: 16),
 
-                      // Actual dialog footer
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.transparent,
-                              shadowColor: Colors.transparent,
-                              side: BorderSide(color: cs.error, width: 1.5),
-                              foregroundColor: cs.error,
+                          // Cancel
+                          OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(120, 44),
                             ),
-                            onPressed: null,
+                            onPressed: _isSaving
+                                ? null
+                                : () => Navigator.of(context).pop(false),
                             child: const Text('Cancel'),
                           ),
 
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.transparent,
-                              shadowColor: Colors.transparent,
-                              side: BorderSide(color: cs.primary, width: 1.5),
-                              foregroundColor: cs.primary,
+                          const SizedBox(width: 12),
+
+                          FilledButton(
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(120, 44),
+                              padding: const EdgeInsets.symmetric(horizontal: 20),
                             ),
-                            onPressed: null,
-                            child: const Text('Add'),
+                            onPressed: _isSaving
+                                ? null
+                                : () => _save(cs: cs, sem: sem),
+                            child: _isSaving
+                                ? SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: cs.onPrimary,
+                              ),
+                            )
+                                : const Text('Add'),
                           ),
                         ],
                       ),
